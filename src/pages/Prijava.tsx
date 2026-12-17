@@ -110,7 +110,7 @@ function EmailLogin() {
     <form onSubmit={send} className="space-y-4">
       {!supabaseConfigured && (
         <div className="rounded-lg border border-line border-l-2 border-l-ochre bg-canvas px-4 py-3 text-[13.5px] leading-relaxed text-ink">
-          Prijava e-mailom proradit će kad se poveže Supabase (VITE_SUPABASE_URL i VITE_SUPABASE_ANON_KEY na Cloudflare Pages). Do tada koristi internu testnu prijavu.
+          Prijava e-mailom trenutačno je u pripremi za javno pokretanje. Za probu koristi internu testnu prijavu.
         </div>
       )}
       <Field label="E-mail"><input className="input" type="email" autoComplete="email" value={email} disabled={!supabaseConfigured} onChange={(e) => setEmail(e.target.value)} /></Field>
@@ -147,10 +147,10 @@ export default function Prijava() {
         </div>
         <div className="lg:col-span-7 lg:pl-6">
           <div className="card p-6 md:p-8">
-            <Tabs value={tab} onChange={setTab} items={[{ id: "test", label: "Interna testna prijava" }, { id: "email", label: "Prijava e-mailom (produkcija)" }]} />
+            <Tabs value={tab} onChange={setTab} items={[{ id: "test", label: "Interna testna prijava" }, { id: "email", label: "Prijava e-mailom" }]} />
             {tab === "test" ? <TestLogin /> : <EmailLogin />}
           </div>
-          <p className="mt-4 text-[12px] leading-relaxed text-muted">Interni testni pristup: sesija i podaci spremaju se samo u ovom pregledniku (localStorage) i ostaju nakon osvježavanja, sve do odjave ili brisanja podataka.</p>
+          <p className="mt-4 text-[12px] leading-relaxed text-muted">Podaci se spremaju lokalno u ovom pregledniku i ostaju nakon osvježavanja, sve do odjave ili brisanja podataka.</p>
         </div>
       </main>
     </div>

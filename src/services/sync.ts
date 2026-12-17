@@ -13,7 +13,7 @@ export async function myOrganizationId(): Promise<string | null> {
 
 export async function pushSnapshot(state: AppState): Promise<string> {
   const sb = getSupabase();
-  if (!sb) throw new Error("Oblak nije konfiguriran.");
+  if (!sb) throw new Error("Sinkronizacija u oblaku trenutačno je u pripremi.");
   const org = await myOrganizationId();
   if (!org) throw new Error("Korisnik nema organizaciju.");
   const at = new Date().toISOString();

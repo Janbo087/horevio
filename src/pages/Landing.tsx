@@ -85,7 +85,7 @@ function MarginLedger() {
 const CAPABILITIES = [
   { n: "01", t: "eRačun umjesto prepisivanja", d: "Učitaš XML eRačun ili uslikaš račun. Nove cijene sjednu na namirnice, a svako jelo u kojem su odmah dobije novi food cost." },
   { n: "02", t: "Normativi s pravim prinosom", d: "Očišćeni brancin nije kilogram koji si platio. Prinos ulazi u trošak porcije, pa broj odgovara onome što stvarno ide na tanjur." },
-  { n: "03", t: "Što zarađuje, a što samo radi gužvu", d: "Menu engineering po prodajnom mjestu. „Što ako?” pokaže što poskupljenje radi jelovniku prije nego što stigne sljedeći račun." },
+  { n: "03", t: "Što zarađuje, a što samo radi gužvu", d: "Zarada i prodaja po jelu, za svako prodajno mjesto. „Što ako?” pokaže što poskupljenje radi jelovniku prije nego što stigne sljedeći račun." },
   { n: "04", t: "Alergeni i zakonski cjenik", d: "14 EU alergena prati namirnicu do jela. Cjenik s aktualnom i baznom cijenom izvezeš u CSV i XML za objavu po NN 132/2026." },
 ];
 const RESTAURANT = [
@@ -123,8 +123,8 @@ const cell = (c: Cell, strong = false) =>
 const FAQ = [
   { q: "Moram li ostaviti karticu?", a: "Ne. Besplatni paket radi bez kartice i bez roka. Plaćeni paket otkazuješ kad hoćeš, u Postavkama." },
   { q: "Što točno vidim u primjeru?", a: "Dva izmišljena objekta, Bistro Vala i Hotel Vidikovac, s jelovnikom, dobavljačima, eRačunima, skladištem i HACCP evidencijom. Sve radi kao u pravom objektu. Kad želiš krenuti sa svojim podacima, jednim klikom dobiješ prazan prostor." },
-  { q: "Gdje su mi podaci i tko ih vidi?", a: "Bez prijave podaci ostaju u tvom pregledniku i možeš ih preuzeti kao JSON kopiju. S korisničkim računom spremaju se u bazu u EU (Supabase), odvojeno po organizaciji." },
-  { q: "Moram li mijenjati kasu?", a: "Ne. Horevio ne dira kasu ni fiskalizaciju. Za menu engineering upišeš koliko si porcija prodao u zadnjih 30 dana. Izravno povezivanje s kasama za sada ne postoji." },
+  { q: "Gdje su mi podaci i tko ih vidi?", a: "Bez prijave podaci ostaju u tvom pregledniku i možeš ih preuzeti kao sigurnosnu kopiju. S korisničkim računom spremaju se u bazu u EU, odvojeno po organizaciji." },
+  { q: "Moram li mijenjati kasu?", a: "Ne. Horevio ne dira kasu ni fiskalizaciju. Za analizu zarade i prodaje po jelu upišeš koliko si porcija prodao u zadnjih 30 dana. Izravno povezivanje s kasama za sada ne postoji." },
   { q: "Imam hotel s više prodajnih mjesta. Je li ovo za mene?", a: "Da. Paket Hotel pokriva do četiri prodajna mjesta, recimo restoran, bar, doručak i room service. Namirnice i cijene su zajedničke, a food cost, zalihe i cjenik vidiš za svako mjesto posebno." },
   { q: "Mogu li cjenik odmah objaviti po NN 132/2026?", a: "Horevio složi CSV (UTF-8, točka-zarez) i XML s nazivom usluge, aktualnom i baznom cijenom, a naziv datoteke iz OIB-a i oznake prodajnog mjesta. Prije prve objave strukturu usporedi s Pravilnikom o načinu objave cjenika." },
   { q: "Radi li kad u kuhinji nema signala?", a: "Da. Instaliraš je na početni zaslon i otvara se i bez mreže. Za čitanje fotografije računa i sinkronizaciju treba internet." },
@@ -314,7 +314,7 @@ export default function Landing() {
 
       <footer className="border-t border-line">
         <div className={`${wrap} flex flex-col justify-between gap-6 py-10 text-[13px] text-stoneink md:flex-row md:items-center`}>
-          <div className="flex items-center gap-4"><Logo size={22} /><span className="hidden text-muted md:inline">Food cost, normativi i back-office za restorane i hotele</span></div>
+          <div className="flex items-center gap-4"><Logo size={22} /><span className="hidden text-muted md:inline">Food cost, normativi i skladište za restorane i hotele</span></div>
           <div className="flex flex-wrap gap-6">
             <button className="hover:text-ink" onClick={() => navigate("/uvjeti")}>Uvjeti korištenja</button>
             <button className="hover:text-ink" onClick={() => navigate("/privatnost")}>Politika privatnosti</button>

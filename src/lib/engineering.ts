@@ -1,17 +1,17 @@
-export type MeClass = "zvijezda" | "konj" | "zagonetka" | "pas";
+export type MeClass = "nosioci" | "popularna" | "potencijal" | "prerada";
 
 export interface MeInput { id: string; margin: number; sales: number }
 export interface MeResult extends MeInput { cls: MeClass; share: number; highMargin: boolean; highPopularity: boolean }
 
 export const ME_LABEL: Record<MeClass, { name: string; hint: string }> = {
-  zvijezda: { name: "Zvijezde", hint: "Visoka marža, puno prodaje. Zadržati, istaknuti na jelovniku." },
-  konj: { name: "Radni konji", hint: "Puno prodaje, niska marža. Smanjiti trošak porcije ili lagano podići cijenu." },
-  zagonetka: { name: "Zagonetke", hint: "Visoka marža, malo prodaje. Bolja pozicija na jelovniku, preporuka konobara." },
-  pas: { name: "Psi", hint: "Niska marža, malo prodaje. Preraditi ili ukloniti." },
+  nosioci: { name: "Nosioci zarade", hint: "Visoka marža, puno prodaje. Zadrži i istakni na jelovniku." },
+  popularna: { name: "Popularna, slaba marža", hint: "Puno prodaje, niska marža. Smanji trošak porcije ili lagano digni cijenu." },
+  potencijal: { name: "Skriveni potencijal", hint: "Visoka marža, malo prodaje. Bolje pozicioniraj ili preporučuj gostima." },
+  prerada: { name: "Za preradu ili micanje", hint: "Niska marža, malo prodaje. Preradi recept ili makni s jelovnika." },
 };
 
 /**
- * Menu engineering (Kasavana i Smith): marža se uspoređuje s ponderiranom prosječnom maržom,
+ * Zarada i prodaja po jelu (matrica marže i popularnosti): marža se uspoređuje s ponderiranom prosječnom maržom,
  * popularnost s pragom 70 % prosječnog udjela (0,7 / broj stavki).
  */
 export function menuEngineering(items: MeInput[]): { rows: MeResult[]; avgMargin: number; popThreshold: number } {
@@ -23,7 +23,7 @@ export function menuEngineering(items: MeInput[]): { rows: MeResult[]; avgMargin
     const share = total > 0 ? Math.max(0, i.sales) / total : 0;
     const highMargin = i.margin >= avgMargin;
     const highPopularity = share >= popThreshold;
-    const cls: MeClass = highMargin ? (highPopularity ? "zvijezda" : "zagonetka") : highPopularity ? "konj" : "pas";
+    const cls: MeClass = highMargin ? (highPopularity ? "nosioci" : "potencijal") : highPopularity ? "popularna" : "prerada";
     return { ...i, share, highMargin, highPopularity, cls };
   });
   return { rows, avgMargin, popThreshold };

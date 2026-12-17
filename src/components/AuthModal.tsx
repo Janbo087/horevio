@@ -29,7 +29,7 @@ export function AuthModal({ onClose, initial = "login" }: { onClose: () => void;
         if (remote && state.kind === "own" && (remote.ingredients.length || remote.dishes.length)) {
           if (confirm("U oblaku postoje spremljeni podaci. Učitati ih na ovaj uređaj?")) replace(remote);
         }
-        toast("Prijavljeni ste.");
+        toast("Prijavljen si.");
         onClose();
       } else {
         const r = await signUp(email.trim(), password, business.trim());
@@ -49,11 +49,10 @@ export function AuthModal({ onClose, initial = "login" }: { onClose: () => void;
 
   if (!supabaseConfigured) {
     return (
-      <Modal open onClose={onClose} title="Prijava i registracija" footer={<button className="btn-primary" onClick={onClose}>Nastavi lokalno</button>}>
+      <Modal open onClose={onClose} title="Prijava i registracija" footer={<><button className="btn-ghost" onClick={() => { onClose(); window.location.assign(withBase("/prijava")); }}>Interna testna prijava</button><button className="btn-primary" onClick={onClose}>Nastavi bez prijave</button></>}>
         <div className="space-y-3 text-sm text-slate-600">
-          <p><b className="text-ink">Lokalni način rada.</b> Na ovoj instalaciji korisnički računi još nisu uključeni, pa se podaci spremaju samo u ovom pregledniku.</p>
-          <p>Za prijavu i sinkronizaciju na više uređaja administrator postavlja <code className="rounded bg-slate-100 px-1">VITE_SUPABASE_URL</code> i <code className="rounded bg-slate-100 px-1">VITE_SUPABASE_ANON_KEY</code> (upute u README-u).</p>
-          <p>Do tada redovito preuzimaj JSON sigurnosnu kopiju u Postavkama.</p>
+          <p><b className="text-ink">Prijava e-mailom trenutačno je u pripremi za javno pokretanje.</b> Za probu koristi internu testnu prijavu.</p>
+          <p>Podaci se spremaju lokalno u ovom pregledniku i ostaju nakon osvježavanja. Redovito preuzimaj sigurnosnu kopiju u Postavkama.</p>
         </div>
       </Modal>
     );

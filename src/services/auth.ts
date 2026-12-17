@@ -20,7 +20,7 @@ export async function currentUser(): Promise<User | null> {
 
 export async function signIn(email: string, password: string) {
   const sb = getSupabase();
-  if (!sb) throw new Error("Prijava nije uključena na ovoj instalaciji.");
+  if (!sb) throw new Error("Prijava e-mailom trenutačno je u pripremi za javno pokretanje.");
   const { data, error } = await (await sb).auth.signInWithPassword({ email, password });
   if (error) throw new Error(translate(error.message));
   return data.user;
@@ -28,7 +28,7 @@ export async function signIn(email: string, password: string) {
 
 export async function signUp(email: string, password: string, businessName: string) {
   const sb = getSupabase();
-  if (!sb) throw new Error("Registracija nije uključena na ovoj instalaciji.");
+  if (!sb) throw new Error("Registracija trenutačno je u pripremi za javno pokretanje.");
   const { data, error } = await (await sb).auth.signUp({
     email,
     password,
@@ -41,7 +41,7 @@ export async function signUp(email: string, password: string, businessName: stri
 /** Prijava poveznicom poslanom e-mailom (Supabase magic link). */
 export async function magicLink(email: string) {
   const sb = getSupabase();
-  if (!sb) throw new Error("Prijava e-mailom još nije povezana na ovoj instalaciji.");
+  if (!sb) throw new Error("Prijava e-mailom trenutačno je u pripremi za javno pokretanje.");
   const { error } = await (await sb).auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + withBase("/app") } });
   if (error) throw new Error(translate(error.message));
 }
@@ -62,5 +62,5 @@ function translate(msg: string) {
   if (/invalid login/i.test(msg)) return "Pogrešan e-mail ili lozinka.";
   if (/already registered/i.test(msg)) return "Taj e-mail je već registriran.";
   if (/password/i.test(msg)) return "Lozinka mora imati barem 8 znakova.";
-  return msg;
+  return "Prijava trenutačno nije uspjela. Pokušaj ponovno kasnije.";
 }

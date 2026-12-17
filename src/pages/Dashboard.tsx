@@ -24,16 +24,16 @@ function Bar({ label, sub, value, max }: { label: string; sub?: string; value: n
 }
 
 const ME_DOT: Record<MeClass, { fill: string; stroke: string }> = {
-  zvijezda: { fill: "rgb(var(--c-forest))", stroke: "rgb(var(--c-forest))" },
-  konj: { fill: "rgb(var(--c-muted))", stroke: "rgb(var(--c-muted))" },
-  zagonetka: { fill: "rgb(var(--c-white))", stroke: "rgb(var(--c-forest))" },
-  pas: { fill: "rgb(var(--c-white))", stroke: "rgb(var(--c-muted))" },
+  nosioci: { fill: "rgb(var(--c-forest))", stroke: "rgb(var(--c-forest))" },
+  popularna: { fill: "rgb(var(--c-muted))", stroke: "rgb(var(--c-muted))" },
+  potencijal: { fill: "rgb(var(--c-white))", stroke: "rgb(var(--c-forest))" },
+  prerada: { fill: "rgb(var(--c-white))", stroke: "rgb(var(--c-muted))" },
 };
 
 function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; margin: number; sales: number; outlet: Outlet }[] }) {
   const { outletLabel } = useStore();
   const [hover, setHover] = useState<string | null>(null);
-  // Kasavana–Smith se računa unutar jedne ponude: hrana i piće se ne miješaju.
+  // Analiza se računa unutar jedne ponude: hrana i piće se ne miješaju.
   const groupsAvail = useMemo(() => {
     const count = new Map<Outlet, number>();
     allRows.forEach((r) => count.set(r.outlet, (count.get(r.outlet) ?? 0) + 1));
@@ -43,7 +43,7 @@ function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; 
   const active = grp && groupsAvail.includes(grp) ? grp : groupsAvail[0] ?? null;
   const rows = useMemo(() => (active ? allRows.filter((r) => r.outlet === active) : allRows), [allRows, active]);
   const me = useMemo(() => menuEngineering(rows), [rows]);
-  if (rows.length < 3) return <Empty title="Premalo podataka" text="Za matricu trebaju barem 3 jela s upisanom prodajom (broj porcija u 30 dana)." />;
+  if (rows.length < 3) return <Empty title="Premalo podataka" text="Za analizu trebaju barem 3 jela s upisanom prodajom (broj porcija u 30 dana)." />;
   const names = new Map(rows.map((r) => [r.id, r.name]));
   const W = 560, H = 320, P = 40;
   const maxShare = Math.max(...me.rows.map((r) => r.share), me.popThreshold) * 1.1;
@@ -52,7 +52,7 @@ function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; 
   const x = (s: number) => P + (s / maxShare) * (W - P * 2);
   const y = (m: number) => H - P - ((m - minM) / (maxM - minM || 1)) * (H - P * 2);
   const tx = x(me.popThreshold), ty = y(me.avgMargin);
-  const groups = (["zvijezda", "konj", "zagonetka", "pas"] as MeClass[]).map((c) => ({ c, items: me.rows.filter((r) => r.cls === c).sort((a, b) => b.sales - a.sales) }));
+  const groups = (["nosioci", "popularna", "potencijal", "prerada"] as MeClass[]).map((c) => ({ c, items: me.rows.filter((r) => r.cls === c).sort((a, b) => b.sales - a.sales) }));
   const lbl = { fontSize: 11, fill: "rgb(var(--c-muted))", fontFamily: "JetBrains Mono, monospace", letterSpacing: "0.12em" } as const;
 
   return (
@@ -65,15 +65,15 @@ function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; 
             ))}
           </div>
         )}
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Menu engineering matrica">
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Zarada i prodaja po jelu">
           <line x1={P} x2={P} y1={P - 10} y2={H - P} stroke="rgb(var(--c-ink))" strokeWidth={1} />
           <line x1={P} x2={W - P + 10} y1={H - P} y2={H - P} stroke="rgb(var(--c-ink))" strokeWidth={1} />
           <line x1={tx} x2={tx} y1={P - 10} y2={H - P} stroke="rgb(var(--c-stone-300))" strokeWidth={1} />
           <line x1={P} x2={W - P + 10} y1={ty} y2={ty} stroke="rgb(var(--c-stone-300))" strokeWidth={1} />
-          <text x={W - P + 6} y={P + 4} textAnchor="end" {...lbl}>ZVIJEZDE</text>
-          <text x={P + 10} y={P + 4} {...lbl}>ZAGONETKE</text>
-          <text x={W - P + 6} y={H - P - 10} textAnchor="end" {...lbl}>RADNI KONJI</text>
-          <text x={P + 10} y={H - P - 10} {...lbl}>PSI</text>
+          <text x={W - P + 6} y={P + 4} textAnchor="end" {...lbl}>NOSIOCI ZARADE</text>
+          <text x={P + 10} y={P + 4} {...lbl}><tspan x={P + 10}>SKRIVENI</tspan><tspan x={P + 10} dy={13}>POTENCIJAL</tspan></text>
+          <text x={W - P + 6} y={H - P - 23} textAnchor="end" {...lbl}><tspan x={W - P + 6}>POPULARNA,</tspan><tspan x={W - P + 6} dy={13}>SLABA MARŽA</tspan></text>
+          <text x={P + 10} y={H - P - 23} {...lbl}><tspan x={P + 10}>ZA PRERADU</tspan><tspan x={P + 10} dy={13}>ILI MICANJE</tspan></text>
           <text x={W - P + 10} y={H - 12} textAnchor="end" fontSize="10.5" fill="rgb(var(--c-muted))">popularnost, udio prodaje →</text>
           <text x={14} y={P - 2} fontSize="10.5" fill="rgb(var(--c-muted))" transform={`rotate(-90 14 ${P - 2})`} textAnchor="end">marža po porciji →</text>
           {me.rows.map((r) => (
@@ -89,7 +89,7 @@ function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; 
           ))}
         </svg>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-stoneink">
-          <span>Ponderirana prosječna marža <b className="num font-semibold text-ink">{eur(me.avgMargin)}</b></span>
+          <span>Prosječna marža po prodanoj porciji <b className="num font-semibold text-ink">{eur(me.avgMargin)}</b></span>
           <span>Prag popularnosti <b className="num font-semibold text-ink">{pct(me.popThreshold * 100)}</b> udjela</span>
         </div>
       </div>
@@ -254,7 +254,7 @@ export default function Dashboard() {
       </div>
 
       <Card className="mt-6">
-        <SectionTitle title="Menu engineering" right="marža × prodaja, zadnjih 30 dana" />
+        <SectionTitle title="Zarada i prodaja po jelu" right="marža × prodaja, zadnjih 30 dana" />
         <MenuEngineering rows={meRows} />
       </Card>
 

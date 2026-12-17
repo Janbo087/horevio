@@ -216,14 +216,14 @@ function InvoiceImport() {
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5"><Camera size={14} /> Čitanje fotografije: {ocrOn === null ? "provjera…" : ocrOn ? <span className="font-semibold text-emerald-700">uključeno</span> : <span>testni OCR prikaz (pravo čitanje uz GEMINI_API_KEY na Cloudflare Pages)</span>}</span>
+              <span className="inline-flex items-center gap-1.5"><Camera size={14} /> Čitanje fotografije: {ocrOn === null ? "provjera…" : ocrOn ? <span className="font-semibold text-emerald-700">uključeno</span> : <span>testni prikaz (automatsko čitanje fotografije uključuje se pri javnom pokretanju)</span>}</span>
               {isDemo && <span>U simulaciji se fotografija ne šalje nikamo.</span>}
             </div>
           </>
         )}
         {scanning && <SimulatedScan onResult={(p) => { setScanning(false); setInv({ p, source: "foto" }); }} />}
         {error && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-terra border-l-2 border-l-terra" role="alert">{error}</div>}
-        {inv?.test && <div className="mb-4 rounded-lg border border-line border-l-2 border-l-ochre bg-paper px-4 py-3 text-sm text-ink" data-test-ocr><b>Testni OCR prikaz.</b> Stavke su složene od tvojih namirnica s cijenom višom 7 %, a ne pročitane s fotografije. Ovako izgleda tijek: pregledaj, poveži i primijeni.</div>}
+        {inv?.test && <div className="mb-4 rounded-lg border border-line border-l-2 border-l-ochre bg-paper px-4 py-3 text-sm text-ink" data-test-ocr><b>Testni prikaz računa.</b> Stavke su složene od tvojih namirnica s cijenom višom 7 %, a ne pročitane s fotografije. Ovako izgleda tijek: pregledaj, poveži i primijeni.</div>}
         {inv && <InvoiceReview inv={inv.p} source={inv.source} onClose={(r) => { setInv(null); setXml(""); setImpact(r); }} />}
         {impact && <ImpactPanel rows={impact} onClose={() => setImpact(null)} />}
       </div>

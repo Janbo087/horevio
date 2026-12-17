@@ -98,7 +98,7 @@ function Pretplata() {
       return;
     }
     if (isDemo) return setMsg("U simulaciji se plaćanje ne pokreće. Pređi na svoje podatke da pokreneš pravu pretplatu.");
-    if (!billingOn) return setMsg("Online plaćanje još nije uključeno na ovoj instalaciji (STRIPE_SECRET_KEY i cjenovni ID-jevi). Paket je zabilježen lokalno.");
+    if (!billingOn) return setMsg("Online plaćanje trenutačno je u pripremi. Paket je zabilježen na ovom uređaju.");
     if (supabaseConfigured && !userEmail) return setAuth(true);
     setBusy(plan);
     try {
@@ -134,7 +134,7 @@ function Pretplata() {
         })}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-        <CreditCard size={14} /> Plaćanje karticom preko Stripea:
+        <CreditCard size={14} /> Plaćanje karticom:
         {billingOn === null ? "provjera…" : <StatusPill ok={billingOn} okText="uključeno" badText="nije uključeno" />}
       </div>
       {msg && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink border-l-2 border-l-ochre">{msg}</div>}
@@ -152,7 +152,7 @@ function Racun() {
       <Card>
         <SectionTitle icon={<User size={18} />} title="Korisnički račun" />
         <div className="space-y-4 p-5 text-sm">
-          <div className="flex items-center justify-between"><span className="text-slate-500">Način rada</span><StatusPill ok={supabaseConfigured} okText="Oblak (Supabase)" badText="Lokalno" /></div>
+          <div className="flex items-center justify-between"><span className="text-slate-500">Način rada</span><StatusPill ok={supabaseConfigured} okText="Sinkronizacija u oblaku" badText="Samo u ovom pregledniku" /></div>
           <div className="flex items-center justify-between"><span className="text-slate-500">Prijavljen</span><span className="font-medium text-ink">{userEmail ?? "–"}</span></div>
           {testSession ? (
             <>
@@ -164,7 +164,7 @@ function Racun() {
           ) : (
             <>
               <button className="btn-primary w-full" onClick={() => navigate("/prijava")}><LogIn size={16} /> Interna testna prijava</button>
-              <button className="btn-ghost w-full" onClick={() => setAuth(true)}>Prijava ili registracija (oblak)</button>
+              <button className="btn-ghost w-full" onClick={() => setAuth(true)}>Prijava ili registracija e-mailom</button>
             </>
           )}
         </div>
@@ -192,8 +192,8 @@ function Podaci() {
         <SectionTitle icon={<Database size={18} />} title="Sigurnosna kopija" />
         <div className="space-y-3 p-5">
           <p className="text-sm text-slate-500">Bez prijave podaci postoje samo u ovom pregledniku. Kopiju preuzmi barem jednom tjedno.</p>
-          <button className="btn-primary w-full" onClick={() => { downloadText(`horevio-kopija-${localTodayIso()}.json`, JSON.stringify(state, null, 2), "application/json"); toast("Sigurnosna kopija preuzeta."); }}><Download size={16} /> Izvoz JSON sigurnosne kopije</button>
-          <button className="btn-ghost w-full" onClick={() => fileRef.current?.click()}><Upload size={16} /> Uvoz JSON sigurnosne kopije</button>
+          <button className="btn-primary w-full" onClick={() => { downloadText(`horevio-kopija-${localTodayIso()}.json`, JSON.stringify(state, null, 2), "application/json"); toast("Sigurnosna kopija preuzeta."); }}><Download size={16} /> Izvoz sigurnosne kopije</button>
+          <button className="btn-ghost w-full" onClick={() => fileRef.current?.click()}><Upload size={16} /> Uvoz sigurnosne kopije</button>
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async (e) => {
             const f = e.target.files?.[0];
             e.target.value = "";

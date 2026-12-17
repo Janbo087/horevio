@@ -16,7 +16,7 @@ Gumb **„Pređi na svoje podatke”** briše simulaciju i otvara prazan radni p
 
 ## Moduli
 
-- **Pregled**: KPI-jevi, food cost po prodajnom mjestu, upozorenja (food cost iznad cilja, poskupljenja ≥ 5 %, niske zalihe, HACCP), matrica menu engineeringa (zvijezde, radni konji, zagonetke, psi).
+- **Pregled**: KPI-jevi, food cost po prodajnom mjestu, upozorenja (food cost iznad cilja, poskupljenja ≥ 5 %, niske zalihe, HACCP), analiza zarade i prodaje po jelu (nosioci zarade, popularna slaba marža, skriveni potencijal, za preradu ili micanje).
 - **Namirnice i računi**: uvoz eRačuna (UBL 2.1 XML, Invoice i CreditNote), čitanje fotografije računa (Gemini), utjecaj nove cijene na jela, povijest cijena, dobavljači, 14 EU alergena.
 - **Normativi**: sastojci s prinosom, ispis recepture, simulator „Što ako?” s prijedlogom prodajne cijene.
 - **Skladište i inventura**: zaliha po prodajnom mjestu, minimalne količine, inventura s razlikom u eurima.
@@ -44,7 +44,7 @@ public/         PWA manifest, service worker, _redirects
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 38 unit testova (food cost, prinos, menu engineering, inventura, banketi, HACCP, UBL, cjenik, Stripe potpis, simulacije)
+npm test         # 38 unit testova (food cost, prinos, zarada i prodaja po jelu, inventura, banketi, HACCP, UBL, cjenik, Stripe potpis, simulacije)
 npm run build    # provjera tipova (app + funkcije) i produkcijski build u dist/
 ```
 

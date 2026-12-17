@@ -50,7 +50,7 @@ export interface Dish {
   basePrice: number;
   vat: VatRate;
   lines: RecipeLine[];
-  /** Prodanih porcija u zadnjih 30 dana (za menu engineering). */
+  /** Prodanih porcija u zadnjih 30 dana (za analizu zarade i prodaje po jelu). */
   sales: number;
   /** Kratki postupak za karticu recepta. */
   method?: string;
