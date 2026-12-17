@@ -69,14 +69,14 @@ function Privatnost() {
 export default function Legal({ kind }: { kind: "uvjeti" | "privatnost" }) {
   return (
     <div className="min-h-screen bg-alabaster">
-      <header className="border-b border-slate-200/70 bg-white">
+      <header className="border-b border-line/70 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <button onClick={() => navigate("/")}><Logo /></button>
           <button className="btn-ghost py-1.5" onClick={() => (history.length > 1 ? history.back() : navigate("/"))}><ArrowLeft size={16} /> Natrag</button>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-12 leading-relaxed text-slate-700">
-        {!legalComplete && <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Podaci o pružatelju usluge upisuju se prije javnog lansiranja.</div>}
+        {!legalComplete && <div className="mb-6 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#A16207]">Podaci o pružatelju usluge upisuju se prije javnog lansiranja.</div>}
         {kind === "uvjeti" ? <Uvjeti /> : <Privatnost />}
         <div className="mt-10 flex gap-4 text-sm"><button className="font-medium text-teal-deep hover:underline" onClick={() => navigate(kind === "uvjeti" ? "/privatnost" : "/uvjeti")}>{kind === "uvjeti" ? "Politika privatnosti" : "Uvjeti korištenja"} →</button></div>
       </main>

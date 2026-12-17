@@ -34,8 +34,8 @@ function InvoiceReview({ inv, source, onClose }: { inv: ParsedInvoice; source: "
       </div>
       <div className="-mx-5 overflow-x-auto">
         <table className="w-full min-w-[680px]">
-          <thead className="border-y border-slate-100 bg-slate-50/60"><tr><th className="th">Stavka</th><th className="th">Količina</th><th className="th">Namirnica</th><th className="th text-right">Stara</th><th className="th text-right">Nova</th><th className="th text-right">Promjena</th></tr></thead>
-          <tbody className="divide-y divide-slate-100">
+          <thead className="border-y border-line bg-slate-50/60"><tr><th className="th">Stavka</th><th className="th">Količina</th><th className="th">Namirnica</th><th className="th text-right">Stara</th><th className="th text-right">Nova</th><th className="th text-right">Promjena</th></tr></thead>
+          <tbody className="divide-y divide-line">
             {inv.lines.map((l, idx) => {
               const m = map[idx];
               const ex = m !== "new" && m !== "skip" ? byId.get(m) : undefined;
@@ -71,15 +71,15 @@ function InvoiceReview({ inv, source, onClose }: { inv: ParsedInvoice; source: "
 function ImpactPanel({ rows, onClose }: { rows: ImpactRow[]; onClose: () => void }) {
   const { outletLabel } = useStore();
   return (
-    <div className="mt-1 rounded-2xl border border-teal-deep/15 bg-gradient-to-br from-teal-soft/70 to-white p-5">
+    <div className="mt-1 animate-rise rounded-xl border border-line bg-canvas p-5">
       <div className="flex items-center justify-between">
-        <div className="font-semibold text-ink">Utjecaj na normative: {rows.length} jela</div>
-        <button className="rounded-full p-1.5 text-slate-500 hover:bg-white" onClick={onClose} aria-label="Zatvori"><X size={16} /></button>
+        <div className="font-serif text-[20px] text-ink">Utjecaj na normative: {rows.length} jela</div>
+        <button className="rounded-md p-1.5 text-muted hover:bg-paper hover:text-ink" onClick={onClose} aria-label="Zatvori"><X size={16} /></button>
       </div>
       {rows.length === 0 ? <p className="mt-2 text-sm text-slate-500">Nijedno jelo ne koristi ažurirane namirnice.</p> : (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {rows.map((r) => (
-            <div key={r.dish.id} className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm ring-1 ring-slate-100">
+            <div key={r.dish.id} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-paper px-3.5 py-2.5">
               <div className="min-w-0"><div className="truncate text-sm font-medium text-ink">{r.dish.name}</div><div className="text-[11px] text-slate-400">{outletLabel(r.dish.outlet)} · marža {eur(r.before.margin)} → {eur(r.after.margin)}</div></div>
               <div className="flex shrink-0 items-center gap-1.5"><FcBadge value={r.before.foodCostPct} /><ArrowRight size={14} className="text-slate-400" /><FcBadge value={r.after.foodCostPct} /></div>
             </div>
@@ -116,7 +116,7 @@ function SimulatedScan({ onResult }: { onResult: (inv: ParsedInvoice) => void })
   }, [phase, onResult]);
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <div className="relative mx-auto w-full max-w-xs overflow-hidden rounded-xl bg-[#fdfcf8] p-5 font-mono text-[11px] text-slate-700 shadow-xl ring-1 ring-slate-200" style={{ transform: "rotate(-1.2deg)" }}>
+      <div className="relative mx-auto w-full max-w-xs overflow-hidden rounded-xl bg-[#fdfcf8] p-5 font-mono text-[11px] text-slate-700 border border-line shadow-lg" style={{ transform: "rotate(-1.2deg)" }}>
         <div className="text-center font-bold">{SUP.trznica.toUpperCase()}</div>
         <div className="text-center text-slate-500">fiktivni račun · simulacija</div>
         <div className="my-2 border-t border-dashed border-slate-300" />
@@ -197,7 +197,7 @@ function InvoiceImport() {
               <button className="btn-ghost h-auto flex-col py-4" onClick={() => setShowPaste((v) => !v)}><ClipboardPaste size={20} /> Zalijepi XML</button>
               <button className="btn-ghost h-auto flex-col py-4" onClick={() => load(sampleXml())}><Receipt size={20} /> Učitaj primjer eRačuna (XML)</button>
               {isDemo ? (
-                <button className="btn-ghost h-auto flex-col border-emerald-200 bg-emerald-50/50 py-4 text-emerald-900 hover:bg-emerald-50" onClick={() => { setScanning(true); setImpact(null); }}><ScanLine size={20} /> Simuliraj skeniranje fotografije računa</button>
+                <button className="btn-ghost h-auto flex-col border-forest/30 py-4 text-forest" onClick={() => { setScanning(true); setImpact(null); }}><ScanLine size={20} /> Simuliraj skeniranje fotografije računa</button>
               ) : (
                 <button className="btn-ghost h-auto flex-col py-4" disabled={busy} onClick={() => photoRef.current?.click()}><Camera size={20} /> {busy ? "Čitam račun…" : "Fotografija ili PDF računa"}</button>
               )}
@@ -217,7 +217,7 @@ function InvoiceImport() {
           </>
         )}
         {scanning && <SimulatedScan onResult={(p) => { setScanning(false); setInv({ p, source: "foto" }); }} />}
-        {error && <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{error}</div>}
+        {error && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-terra [border-left:2px_solid_#9F2D25]" role="alert">{error}</div>}
         {inv && <InvoiceReview inv={inv.p} source={inv.source} onClose={(r) => { setInv(null); setXml(""); setImpact(r); }} />}
         {impact && <ImpactPanel rows={impact} onClose={() => setImpact(null)} />}
       </div>
@@ -265,7 +265,7 @@ export function IngredientModal({ value, onClose }: { value: Ingredient | null; 
             <div className="label">Alergeni (EU 14)</div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {ALLERGENS.map((a, i) => (
-                <label key={a.id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${f.allergens.includes(a.id) ? "border-teal-deep bg-teal-soft text-teal-deep" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+                <label key={a.id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${f.allergens.includes(a.id) ? "border-teal-deep bg-sand text-teal-deep" : "border-line text-slate-600 hover:bg-[#FBFAF7]"}`}>
                   <input type="checkbox" className="accent-[#0B3B3C]" checked={f.allergens.includes(a.id)} onChange={() => toggle(a.id)} />
                   <span className="font-semibold">{i + 1}</span> {a.short}
                 </label>
@@ -275,9 +275,9 @@ export function IngredientModal({ value, onClose }: { value: Ingredient | null; 
         </div>
         <div>
           <div className="label flex items-center gap-1.5"><History size={13} /> Povijest nabavne cijene</div>
-          <div className="rounded-2xl border border-slate-200 p-3"><PriceChart points={f.history} unit={f.unit} /></div>
+          <div className="rounded-xl border border-line p-3"><PriceChart points={f.history} unit={f.unit} /></div>
           {f.history.length > 0 && (
-            <div className="mt-3 max-h-40 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-100 text-sm">
+            <div className="mt-3 max-h-40 divide-y divide-line overflow-y-auto rounded-xl border border-line text-sm">
               {[...f.history].reverse().map((h, i) => (
                 <div key={i} className="flex justify-between px-3 py-2"><span className="text-slate-500">{hrDate(h.date)} · {h.supplier || "–"}</span><span className="font-semibold tabular-nums">{eur(h.price)}</span></div>
               ))}
@@ -313,7 +313,7 @@ function Suppliers() {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <SectionTitle icon={<Truck size={18} />} title="Dobavljači" />
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-line">
           {rows.map((r) => (
             <div key={r.name} className="flex items-center justify-between gap-3 px-5 py-3">
               <div className="min-w-0"><div className="truncate text-sm font-medium text-ink">{r.name}</div><div className="text-xs text-slate-400">{r.items} namirnica · zadnji račun {hrDate(r.last)}</div></div>
@@ -328,7 +328,7 @@ function Suppliers() {
       </Card>
       <Card>
         <SectionTitle icon={<Receipt size={18} />} title="Zadnji računi" />
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-line">
           {state.invoices.slice(0, 8).map((i) => (
             <div key={i.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <div className="min-w-0"><div className="truncate text-sm font-medium text-ink">{i.number} · {i.supplier}</div><div className="text-xs text-slate-400">{hrDate(i.date)} · {i.lines} stavki · {i.source === "xml" ? "eRačun XML" : "fotografija"}</div></div>
@@ -372,7 +372,7 @@ export default function Namirnice() {
 
       <Card className="mt-6">
         <SectionTitle title={`Namirnice (${state.ingredients.length})`} right={rising > 0 ? <span className="text-xs font-semibold text-rose-600">{rising} poskupljenja</span> : undefined} />
-        <div className="flex flex-col gap-2 border-b border-slate-100 p-4 sm:flex-row">
+        <div className="flex flex-col gap-2 border-b border-line p-4 sm:flex-row">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input pl-9" placeholder="Traži namirnicu ili dobavljača" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -389,11 +389,11 @@ export default function Namirnice() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full">
                 <thead className="bg-slate-50/60"><tr><th className="th">Naziv</th><th className="th">Dobavljač</th><th className="th text-right">Cijena</th><th className="th">Trend</th><th className="th text-right">Promjena</th><th className="th">Alergeni</th><th className="th" /></tr></thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {list.map((i) => {
                     const ch = priceChangePct(i.prevPrice, i.price);
                     return (
-                      <tr key={i.id} className="cursor-pointer hover:bg-slate-50/60" onClick={() => setEdit(i)}>
+                      <tr key={i.id} className="cursor-pointer hover:bg-[#FBFAF7]/60" onClick={() => setEdit(i)}>
                         <td className="td"><div className="font-medium text-ink">{i.name}</div><div className="text-xs text-slate-400">{i.category || "–"} · {hrDate(i.updatedAt)}</div></td>
                         <td className="td max-w-[180px] truncate text-slate-600">{i.supplier || "–"}</td>
                         <td className="td text-right font-semibold tabular-nums">{eur(i.price)}<span className="text-xs font-normal text-slate-400">/{i.unit}</span></td>
@@ -410,7 +410,7 @@ export default function Namirnice() {
                 </tbody>
               </table>
             </div>
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-line md:hidden">
               {list.map((i) => {
                 const ch = priceChangePct(i.prevPrice, i.price);
                 return (

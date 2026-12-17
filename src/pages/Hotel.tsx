@@ -45,26 +45,26 @@ function BreakfastCalc() {
                 </div>
               );
             })}
-            {!b.items.length && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Dodajte stavke švedskog stola.</div>}
+            {!b.items.length && <div className="rounded-lg border border-dashed border-line p-4 text-sm text-stoneink">Dodajte stavke švedskog stola.</div>}
           </div>
         </div>
-        <div className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-teal-deep to-[#0E4A47] p-5 text-white">
+        <div className="flex flex-col justify-between rounded-xl border border-line bg-canvas p-6 text-ink">
           <div>
-            <div className="text-xs uppercase tracking-wide text-white/60">Po gostu</div>
-            <div className="mt-1 text-5xl font-semibold tabular-nums tracking-tight">{eur(t.perGuest)}</div>
-            <div className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${t.overBudget ? "bg-rose-400/25 text-rose-100" : "bg-emerald-400/25 text-emerald-100"}`}>{t.overBudget ? `${eur(t.diff)} iznad budžeta` : `${eur(-t.diff)} ispod budžeta`}</div>
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/15"><div className={`h-full rounded-full transition-all duration-700 ${t.overBudget ? "bg-rose-400" : "bg-emerald-400"}`} style={{ width: `${Math.min(100, usage)}%` }} /></div>
-            <div className="mt-1 text-[11px] text-white/50">{Math.round(usage)} % budžeta od {eur(b.budgetPerGuest)}</div>
+            <div className="label">Po gostu</div>
+            <div className="num mt-1 font-serif text-[54px] leading-none tracking-[-0.03em]">{eur(t.perGuest)}</div>
+            <div className={`mt-3 inline-flex items-center gap-2 text-[13px] font-semibold ${t.overBudget ? "text-terra" : "text-positive"}`}><span className={`h-1.5 w-1.5 rounded-full ${t.overBudget ? "bg-terra" : "bg-positive"}`} />{t.overBudget ? `${eur(t.diff)} iznad budžeta` : `${eur(-t.diff)} ispod budžeta`}</div>
+            <div className="mt-5 h-1 bg-sand"><div className={`h-full transition-all duration-700 ${t.overBudget ? "bg-[#A84B42]" : "bg-[#4E7F60]"}`} style={{ width: `${Math.min(100, usage)}%` }} /></div>
+            <div className="num mt-1.5 text-[12px] text-muted">{Math.round(usage)} % budžeta od {eur(b.budgetPerGuest)}</div>
             {top.length > 0 && (
               <div className="mt-5 space-y-1.5 text-sm">
-                <div className="text-[11px] uppercase tracking-wide text-white/50">Najveći trošak</div>
-                {top.map(({ it, cost }) => <div key={it.ingredientId} className="flex justify-between text-white/85"><span>{byId.get(it.ingredientId)?.name}</span><span className="tabular-nums">{eur(cost)}</span></div>)}
+                <div className="label mb-1">Najveći trošak</div>
+                {top.map(({ it, cost }) => <div key={it.ingredientId} className="flex justify-between border-b border-line py-1.5 text-stoneink last:border-b-0"><span>{byId.get(it.ingredientId)?.name}</span><span className="tabular-nums">{eur(cost)}</span></div>)}
               </div>
             )}
           </div>
-          <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-4">
-            <div className="flex items-center gap-2 text-sm text-white/70"><Users size={16} /> {b.guests} gostiju</div>
-            <div className="text-right"><div className="text-[11px] uppercase tracking-wide text-white/50">Ukupno za dan</div><div className="text-2xl font-semibold tabular-nums">{eur(t.total)}</div><div className="text-[11px] text-white/50">mjesečno ≈ {eur(t.total * 30)}</div></div>
+          <div className="mt-6 flex items-end justify-between border-t border-line pt-4">
+            <div className="flex items-center gap-2 text-sm text-stoneink"><Users size={16} strokeWidth={1.5} /> {b.guests} gostiju</div>
+            <div className="text-right"><div className="label mb-0.5">Ukupno za dan</div><div className="num font-serif text-[28px] leading-none">{eur(t.total)}</div><div className="num mt-1 text-[11px] text-muted">mjesečno ≈ {eur(t.total * 30)}</div></div>
           </div>
         </div>
       </div>
@@ -93,11 +93,11 @@ function Banketi() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]">
       <Card>
         <SectionTitle icon={<CalendarDays size={18} />} title="Događaji" right={<button className="btn-ghost py-1.5" onClick={add}><Plus size={14} /> Novi</button>} />
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-line">
           {state.banquets.map((x) => {
             const qq = banquetQuote(x, state.dishes, prices, target);
             return (
-              <button key={x.id} onClick={() => setSelId(x.id)} className={`flex w-full items-center justify-between gap-3 px-5 py-3 text-left ${x.id === selId ? "bg-teal-soft/60" : "hover:bg-slate-50"}`}>
+              <button key={x.id} onClick={() => setSelId(x.id)} className={`flex w-full items-center justify-between gap-3 px-5 py-3 text-left ${x.id === selId ? "bg-sand" : "hover:bg-[#FBFAF7]"}`}>
                 <div className="min-w-0"><div className="truncate text-sm font-medium text-ink">{x.name}</div><div className="text-xs text-slate-400">{hrDate(x.date)} · {x.guests} osoba</div></div>
                 <span className={`text-xs font-semibold tabular-nums ${qq.margin >= 0 ? "text-emerald-700" : "text-rose-600"}`}>{eur(qq.margin)}</span>
               </button>
@@ -140,23 +140,23 @@ function Banketi() {
               <Field label="Napomena za ponudu" className="mt-4"><textarea className="input h-16" value={b.note ?? ""} onChange={(e) => setB({ note: e.target.value })} /></Field>
             </div>
             <div className="space-y-3">
-              <div className="rounded-2xl bg-teal-deep p-5 text-white">
-                <div className="text-xs uppercase tracking-wide text-white/60">Marža događaja</div>
-                <div className={`mt-1 text-4xl font-semibold tabular-nums ${q.margin < 0 ? "text-rose-300" : ""}`}>{eur(q.margin)}</div>
-                <div className="text-sm text-white/70">{pct(q.marginPct)} neto prihoda</div>
-                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div><div className="text-[11px] text-white/50">Prihod s PDV-om</div><div className="font-semibold tabular-nums">{eur(q.revenueGross)}</div></div>
-                  <div><div className="text-[11px] text-white/50">Prihod bez PDV-a</div><div className="font-semibold tabular-nums">{eur(q.revenueNet)}</div></div>
-                  <div><div className="text-[11px] text-white/50">Ukupni trošak</div><div className="font-semibold tabular-nums">{eur(q.totalCost)}</div></div>
-                  <div><div className="text-[11px] text-white/50">Food cost</div><div className="font-semibold tabular-nums">{pct(q.foodCostPct)}</div></div>
+              <div className="rounded-xl border border-line bg-canvas p-5 text-ink">
+                <div className="label">Marža događaja</div>
+                <div className={`num mt-1 font-serif text-[44px] leading-none tracking-[-0.02em] ${q.margin < 0 ? "text-terra" : "text-ink"}`}>{eur(q.margin)}</div>
+                <div className="mt-1.5 text-sm text-stoneink">{pct(q.marginPct)} neto prihoda</div>
+                <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4 text-sm">
+                  <div><div className="text-[11px] text-muted">Prihod s PDV-om</div><div className="font-semibold tabular-nums">{eur(q.revenueGross)}</div></div>
+                  <div><div className="text-[11px] text-muted">Prihod bez PDV-a</div><div className="font-semibold tabular-nums">{eur(q.revenueNet)}</div></div>
+                  <div><div className="text-[11px] text-muted">Ukupni trošak</div><div className="font-semibold tabular-nums">{eur(q.totalCost)}</div></div>
+                  <div><div className="text-[11px] text-muted">Food cost</div><div className="font-semibold tabular-nums">{pct(q.foodCostPct)}</div></div>
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200 p-4 text-sm">
+              <div className="rounded-xl border border-line bg-paper p-4 text-sm">
                 <div className="flex justify-between"><span className="text-slate-500">Hrana i piće po osobi</span><span className="font-semibold tabular-nums">{eur(q.foodCostPerPerson)}</span></div>
                 <div className="mt-1 flex justify-between"><span className="text-slate-500">Ukupni trošak po osobi</span><span className="font-semibold tabular-nums">{eur(q.costPerPerson)}</span></div>
-                <div className="mt-3 flex items-center justify-between rounded-xl bg-teal-soft px-3 py-2.5 text-teal-deep">
+                <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-ink">
                   <span>Prijedlog cijene po osobi<br /><span className="text-[11px] opacity-70">food cost {pct(target, 0)} + ostali trošak</span></span>
-                  <span className="text-xl font-bold tabular-nums">{eur(q.suggestedPerPerson)}</span>
+                  <span className="num font-serif text-[26px] leading-none text-forest">{eur(q.suggestedPerPerson)}</span>
                 </div>
                 <button className="btn-ghost mt-2 w-full" onClick={() => setB({ pricePerPerson: q.suggestedPerPerson })}>Primijeni prijedlog</button>
               </div>
@@ -214,7 +214,7 @@ function WasteLog() {
             {perOutlet.map(({ o, sum }) => (
               <div key={o.id}>
                 <div className="flex justify-between text-sm"><span className="text-slate-600">{o.label}</span><span className="font-semibold tabular-nums">{eur(sum)}</span></div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-amber-500" style={{ width: `${(sum / maxSum) * 100}%` }} /></div>
+                <div className="mt-1.5 h-1 bg-sand"><div className="h-full bg-[#BE9246]" style={{ width: `${(sum / maxSum) * 100}%` }} /></div>
               </div>
             ))}
           </div>
@@ -222,9 +222,9 @@ function WasteLog() {
             {perReason.map(({ r, sum }) => <div key={r.id} className="rounded-xl bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-500">{r.label}</div><div className="text-sm font-semibold tabular-nums">{eur(sum)}</div></div>)}
           </div>
         </div>
-        <div className="overflow-hidden rounded-xl border border-slate-100">
+        <div className="overflow-hidden rounded-xl border border-line">
           {!list.length ? <Empty icon={<Trash2 size={20} />} title="Nema unosa" text="Upišite otpad čim nastane. Trošak se računa po trenutnoj nabavnoj cijeni." /> : (
-            <div className="max-h-[520px] divide-y divide-slate-100 overflow-y-auto">
+            <div className="max-h-[520px] divide-y divide-line overflow-y-auto">
               {list.map((w) => (
                 <div key={w.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">

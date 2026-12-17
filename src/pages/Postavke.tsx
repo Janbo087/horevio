@@ -38,7 +38,7 @@ function Objekt() {
         <SectionTitle icon={<Building2 size={18} />} title="Prodajna mjesta" />
         <div className="space-y-2 p-5">
           {s.outlets.map((o, idx) => (
-            <div key={o.id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-2.5">
+            <div key={o.id} className="flex items-center gap-3 rounded-xl border border-line p-2.5">
               <input type="checkbox" className="h-4 w-4 accent-[#0B3B3C]" checked={o.enabled} aria-label={`Uključi ${o.label}`}
                 onChange={(e) => {
                   const outlets = s.outlets.map((x, i) => (i === idx ? { ...x, enabled: e.target.checked } : x));
@@ -88,20 +88,20 @@ function Pretplata() {
     <>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-slate-600">Trenutni paket: <b className="text-ink">{PLANS.find((p) => p.id === state.settings.plan)?.name}</b>{sub && <> · u oblaku: <b>{sub.plan}</b> ({sub.status})</>}</div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
-          {(["monthly", "yearly"] as const).map((i) => <button key={i} onClick={() => setBillingInterval(i)} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${interval === i ? "bg-teal-deep text-white" : "text-slate-600"}`}>{i === "monthly" ? "Mjesečno" : "Godišnje · 2 mjeseca gratis"}</button>)}
+        <div className="inline-flex rounded-lg border border-line bg-paper p-0.5">
+          {(["monthly", "yearly"] as const).map((i) => <button key={i} onClick={() => setBillingInterval(i)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${interval === i ? "bg-ink text-white" : "text-stoneink hover:text-ink"}`}>{i === "monthly" ? "Mjesečno" : "Godišnje · 2 mjeseca gratis"}</button>)}
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">
         {PLANS.map((p) => {
           const active = state.settings.plan === p.id;
           const price = interval === "monthly" ? p.monthly : p.yearly;
           return (
-            <div key={p.id} className={`flex flex-col rounded-3xl border bg-white p-6 ${active ? "border-teal-deep ring-1 ring-teal-deep" : "border-slate-200"}`}>
-              <div className="flex items-center justify-between"><div className="font-semibold text-ink">{p.name}</div>{active && <span className="rounded-full bg-teal-soft px-2 py-0.5 text-xs font-semibold text-teal-deep">Aktivno</span>}</div>
+            <div key={p.id} className={`flex flex-col p-6 ${active ? "bg-paper" : "bg-canvas"}`}>
+              <div className="flex items-center justify-between"><div className="font-serif text-[24px] leading-none text-ink">{p.name}</div>{active && <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-forest">Aktivno</span>}</div>
               <div className="mt-1 text-xs text-slate-500">{p.tagline}</div>
-              <div className="mt-4 flex items-baseline gap-1"><span className="text-3xl font-semibold tabular-nums text-ink">{eur(price).replace(",00", "")}</span><span className="text-sm text-slate-500">{p.id === "free" ? "zauvijek" : interval === "monthly" ? "/ mj." : "/ god."}</span></div>
-              <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-600">{p.features.map((f) => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-teal-deep" />{f}</li>)}</ul>
+              <div className="mt-4 flex items-baseline gap-1"><span className="num font-serif text-[40px] leading-none tracking-[-0.02em] text-ink">{eur(price).replace(",00", "")}</span><span className="text-sm text-slate-500">{p.id === "free" ? "zauvijek" : interval === "monthly" ? "/ mj." : "/ god."}</span></div>
+              <ul className="mt-5 flex-1 border-t border-line text-sm text-ink">{p.features.map((f) => <li key={f} className="flex gap-2.5 border-b border-line py-2.5"><Check size={15} strokeWidth={1.6} className="mt-0.5 shrink-0 text-forest" />{f}</li>)}</ul>
               <button className={`mt-5 w-full ${active ? "btn-ghost" : "btn-primary"}`} disabled={busy !== null} onClick={() => choose(p.id)}>{busy === p.id ? "Preusmjeravam…" : active ? "Trenutni paket" : p.id === "free" ? "Prebaci na besplatno" : "Odaberi i plati"}</button>
             </div>
           );
@@ -111,7 +111,7 @@ function Pretplata() {
         <CreditCard size={14} /> Plaćanje karticom preko Stripea:
         {billingOn === null ? "provjera…" : <StatusPill ok={billingOn} okText="uključeno" badText="nije uključeno" />}
       </div>
-      {msg && <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{msg}</div>}
+      {msg && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#A16207]">{msg}</div>}
       {auth && <AuthModal initial="signup" onClose={() => setAuth(false)} />}
     </>
   );
@@ -140,7 +140,7 @@ function Racun() {
         <div className="space-y-4 p-5 text-sm">
           <p className="text-slate-600">Kad ste prijavljeni, vlastiti podaci se automatski spremaju u oblak nekoliko sekundi nakon svake promjene. Simulacija se nikad ne sinkronizira.</p>
           <div className="flex items-center justify-between"><span className="text-slate-500">Zadnja sinkronizacija</span><span className="font-medium">{lastSync ? new Date(lastSync).toLocaleString("hr-HR") : "–"}</span></div>
-          {syncError && <div className="rounded-xl bg-rose-50 px-3 py-2 text-rose-700">{syncError}</div>}
+          {syncError && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-terra [border-left:2px_solid_#9F2D25]">{syncError}</div>}
           <button className="btn-ghost w-full" disabled={!userEmail || state.kind !== "own" || busy} onClick={async () => { setBusy(true); try { await pushSnapshot(state); toast("Spremljeno u oblak."); } catch (e) { toast((e as Error).message); } finally { setBusy(false); } }}><CloudUpload size={16} /> Spremi sada</button>
         </div>
       </Card>

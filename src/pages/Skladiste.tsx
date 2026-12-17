@@ -27,13 +27,13 @@ function Stanje() {
         <Kpi label="Zadnja inventura" value={state.counts[0] ? hrDate(state.counts[0].date) : "–"} icon={<ClipboardCheck size={18} />} hint={state.counts[0] ? `razlika ${eur(state.counts[0].varianceValue)}` : "još nije rađena"} />
       </div>
       <Card className="mt-6">
-        <div className="flex flex-col gap-2 border-b border-slate-100 p-4 md:flex-row md:items-center">
+        <div className="flex flex-col gap-2 border-b border-line p-4 md:flex-row md:items-center">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input pl-9" placeholder="Traži namirnicu" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <OutletSelect value={where} onChange={(v) => setWhere(v as Outlet)} className="md:w-56" />
-          <label className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600">
+          <label className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-line px-3 py-2.5 text-sm text-slate-600">
             <input type="checkbox" className="accent-[#0B3B3C]" checked={onlyLow} onChange={(e) => setOnlyLow(e.target.checked)} /> Samo niska zaliha
           </label>
         </div>
@@ -41,7 +41,7 @@ function Stanje() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
               <thead className="bg-slate-50/60"><tr><th className="th">Namirnica</th><th className="th w-36">Stanje ovdje</th><th className="th text-right">Ukupno</th><th className="th w-32">Minimum</th><th className="th text-right">Vrijednost</th><th className="th">Status</th></tr></thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {list.map((i) => (
                   <tr key={i.id} className={isLowStock(i) ? "bg-amber-50/40" : ""}>
                     <td className="td"><div className="font-medium text-ink">{i.name}</div><div className="text-xs text-slate-400">{i.category} · {eur(i.price)}/{i.unit}</div></td>
@@ -106,7 +106,7 @@ function Inventura() {
             <div className="max-h-[520px] overflow-auto">
               <table className="w-full min-w-[560px]">
                 <thead className="sticky top-0 bg-slate-50"><tr><th className="th">Namirnica</th><th className="th text-right">Očekivano</th><th className="th w-36">Izbrojano</th><th className="th text-right">Razlika</th></tr></thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {v!.lines.map((l, idx) => {
                     const i = byId.get(l.ingredientId);
                     return (
@@ -121,7 +121,7 @@ function Inventura() {
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-col gap-3 border-t border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t border-line p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm text-slate-600">Manjak <b className="text-rose-600">{eur(v!.shortage)}</b> · višak <b className="text-emerald-600">{eur(v!.surplus)}</b></div>
               <div className="flex gap-2"><button className="btn-ghost" onClick={() => setLines(null)}>Odustani</button><button className="btn-primary" onClick={finish}>Zaključi inventuru</button></div>
             </div>
@@ -130,9 +130,9 @@ function Inventura() {
       </Card>
       <Card>
         <SectionTitle icon={<ClipboardCheck size={18} />} title="Povijest inventura" />
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-line">
           {state.counts.map((c) => (
-            <button key={c.id} onClick={() => setView(c.id)} className="flex w-full items-center justify-between px-5 py-3 text-left hover:bg-slate-50">
+            <button key={c.id} onClick={() => setView(c.id)} className="flex w-full items-center justify-between px-5 py-3 text-left hover:bg-[#FBFAF7]">
               <div><div className="text-sm font-medium text-ink">{hrDate(c.date)} · {label(c.outlet)}</div><div className="text-xs text-slate-400">{c.lines.length} stavki</div></div>
               <span className={`text-sm font-semibold tabular-nums ${c.varianceValue < 0 ? "text-rose-600" : "text-emerald-600"}`}>{eur(c.varianceValue)}</span>
             </button>
@@ -144,7 +144,7 @@ function Inventura() {
         <Modal open onClose={() => setView(null)} title={`Inventura ${hrDate(viewed.date)} · ${label(viewed.outlet)}`}>
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs uppercase text-slate-500"><th className="py-2">Namirnica</th><th className="text-right">Očekivano</th><th className="text-right">Izbrojano</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {viewed.lines.map((l) => <tr key={l.ingredientId}><td className="py-2">{byId.get(l.ingredientId)?.name ?? "Obrisana namirnica"}</td><td className="text-right tabular-nums">{qty(l.expected)}</td><td className="text-right tabular-nums">{qty(l.counted)}</td></tr>)}
             </tbody>
           </table>

@@ -71,8 +71,8 @@ export function AuthModal({ onClose, initial = "login" }: { onClose: () => void;
         {mode === "signup" && (
           <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" className="mt-1 accent-[#0B3B3C]" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>Prihvaćam <a href={withBase("/uvjeti")} target="_blank" className="font-medium text-teal-deep underline">Uvjete korištenja</a> i <a href={withBase("/privatnost")} target="_blank" className="font-medium text-teal-deep underline">Politiku privatnosti</a>.</span></label>
         )}
-        {error && <div className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{error}</div>}
-        {info && <div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{info}</div>}
+        {error && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-terra [border-left:2px_solid_#9F2D25]" role="alert">{error}</div>}
+        {info && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-positive [border-left:2px_solid_#246A47]">{info}</div>}
       </div>
     </Modal>
   );

@@ -52,7 +52,7 @@ function DishModal({ value, onClose }: { value: Dish; onClose: () => void }) {
           {f.lines.map((l, idx) => {
             const ing = byId.get(l.ingredientId);
             return (
-              <div key={idx} className="grid grid-cols-12 items-end gap-2 rounded-xl border border-slate-200 p-3">
+              <div key={idx} className="grid grid-cols-12 items-end gap-2 rounded-xl border border-line p-3">
                 <Field label="Namirnica" className="col-span-12 sm:col-span-4">
                   <select className="input" value={l.ingredientId} onChange={(e) => setLine(idx, { ingredientId: e.target.value })}>{state.ingredients.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
                 </Field>
@@ -68,17 +68,17 @@ function DishModal({ value, onClose }: { value: Dish; onClose: () => void }) {
         <Field label="Postupak (za karticu recepta)" className="mt-4"><textarea className="input h-20" value={f.method ?? ""} onChange={(e) => setF({ ...f, method: e.target.value })} /></Field>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-teal-deep p-4 text-white sm:grid-cols-5">
-        <div><div className="text-[11px] uppercase tracking-wide text-white/60">Neto cijena</div><div className="text-lg font-semibold tabular-nums">{eur(m.net)}</div></div>
-        <div><div className="text-[11px] uppercase tracking-wide text-white/60">Trošak porcije</div><div className="text-lg font-semibold tabular-nums">{eur(m.cost)}</div></div>
-        <div><div className="text-[11px] uppercase tracking-wide text-white/60">Food cost</div><div className="text-lg font-semibold tabular-nums">{pct(m.foodCostPct)}</div></div>
-        <div><div className="text-[11px] uppercase tracking-wide text-white/60">Bruto marža</div><div className="text-lg font-semibold tabular-nums">{eur(m.margin)}</div></div>
-        <div className="col-span-2 sm:col-span-1"><div className="mb-1 text-[11px] uppercase tracking-wide text-white/60">Alergeni</div><div className="[&_span]:bg-white/15 [&_span]:text-white">{allergens.length ? <AllergenBadges ids={allergens} compact /> : <span className="text-sm text-white/70">nema</span>}</div></div>
+      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-5 [&>div]:bg-canvas [&>div]:p-4">
+        <div><div className="label !mb-1">Neto cijena</div><div className="num font-serif text-[24px] leading-none">{eur(m.net)}</div></div>
+        <div><div className="label !mb-1">Trošak porcije</div><div className="num font-serif text-[24px] leading-none">{eur(m.cost)}</div></div>
+        <div><div className="label !mb-1">Food cost</div><div className="num font-serif text-[24px] leading-none">{pct(m.foodCostPct)}</div></div>
+        <div><div className="label !mb-1">Bruto marža</div><div className="num font-serif text-[24px] leading-none">{eur(m.margin)}</div></div>
+        <div className="col-span-2 sm:col-span-1"><div className="mb-1 label !mb-1">Alergeni</div><div className="">{allergens.length ? <AllergenBadges ids={allergens} compact /> : <span className="text-sm text-white/70">nema</span>}</div></div>
       </div>
       {m.cost > 0 && m.foodCostPct > target && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink">
           <span className="inline-flex items-center gap-2"><Lightbulb size={16} /> Za ciljani food cost {pct(target, 0)} cijena bi trebala biti <b>{eur(sugg)}</b>.</span>
-          <button className="btn border border-amber-300 bg-white py-1.5 text-amber-900 hover:bg-amber-100" onClick={() => setF({ ...f, price: sugg })}>Primijeni {eur(sugg)}</button>
+          <button className="btn-forest py-1.5" onClick={() => setF({ ...f, price: sugg })}>Primijeni {eur(sugg)}</button>
         </div>
       )}
     </Modal>
@@ -101,7 +101,7 @@ function RecipeCard({ dish }: { dish: Dish }) {
         <tbody>
           {dish.lines.map((l, i) => {
             const ing = byId.get(l.ingredientId);
-            return <tr key={i} className="border-b border-slate-100"><td className="py-1.5">{ing?.name}</td><td className="text-right">{qty(l.qty)} {ing?.unit}</td><td className="text-right">{l.yieldPct} %</td><td className="text-right">{qty(grossQty(l.qty, l.yieldPct))} {ing?.unit}</td><td className="text-right">{eur(lineCost(l, prices))}</td></tr>;
+            return <tr key={i} className="border-b border-line"><td className="py-1.5">{ing?.name}</td><td className="text-right">{qty(l.qty)} {ing?.unit}</td><td className="text-right">{l.yieldPct} %</td><td className="text-right">{qty(grossQty(l.qty, l.yieldPct))} {ing?.unit}</td><td className="text-right">{eur(lineCost(l, prices))}</td></tr>;
           })}
         </tbody>
       </table>
@@ -147,15 +147,15 @@ function Simulator() {
             <div className="mt-1 flex justify-between text-[11px] text-slate-400"><span>−20 %</span><span>0</span><span>+50 %</span></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-slate-50 p-3"><div className="text-[11px] uppercase tracking-wide text-slate-500">Prosj. food cost</div><div className="mt-1 text-sm tabular-nums text-slate-500">{pct(avg("before"))} →</div><div className="text-lg font-semibold tabular-nums text-ink">{pct(avg("after"))}</div></div>
-            <div className="rounded-xl bg-slate-50 p-3"><div className="text-[11px] uppercase tracking-wide text-slate-500">Marža / 30 dana</div><div className="mt-1 text-sm tabular-nums text-slate-500">{eur(sum.before)} →</div><div className={`text-lg font-semibold tabular-nums ${sum.after < sum.before ? "text-rose-600" : "text-emerald-600"}`}>{eur(sum.after)}</div></div>
+            <div className="rounded-xl bg-slate-50 p-3"><div className="text-[11px] uppercase tracking-wide text-slate-500">Prosj. food cost</div><div className="mt-1 text-sm tabular-nums text-slate-500">{pct(avg("before"))} →</div><div className="num font-serif text-[24px] leading-none text-ink">{pct(avg("after"))}</div></div>
+            <div className="rounded-xl bg-slate-50 p-3"><div className="text-[11px] uppercase tracking-wide text-slate-500">Marža / 30 dana</div><div className="mt-1 text-sm tabular-nums text-slate-500">{eur(sum.before)} →</div><div className={`num font-serif text-[24px] leading-none ${sum.after < sum.before ? "text-rose-600" : "text-emerald-600"}`}>{eur(sum.after)}</div></div>
           </div>
           <p className="text-xs leading-relaxed text-slate-500">Marža za 30 dana = marža po porciji × prodane porcije. Prijedlog cijene drži ciljani food cost {pct(target, 0)}, zaokruženo naviše na 0,10 €.</p>
         </div>
         <div className="-mx-5 overflow-x-auto md:mx-0">
           <table className="w-full min-w-[560px]">
             <thead className="bg-slate-50/60"><tr><th className="th">Jelo</th><th className="th text-right">Food cost</th><th className="th text-right">Marža</th><th className="th text-right">Prijedlog cijene</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {rows.map((r) => {
                 const sp = suggestedPrice(r.after.cost, target, r.dish.vat);
                 return (
@@ -201,7 +201,7 @@ export default function Normativi() {
     <>
       <PageHeader title="Normativi i food cost" subtitle="Neto količina po porciji i prinos nakon čišćenja daju stvarni trošak. Alergeni se nasljeđuju iz namirnica." actions={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
       <Card>
-        <div className="border-b border-slate-100 p-4">
+        <div className="border-b border-line p-4">
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input pl-9" placeholder="Traži jelo ili piće" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -210,9 +210,9 @@ export default function Normativi() {
         {!list.length ? (
           <Empty icon={<ChefHat size={20} />} title="Nema normativa" text="Dodajte prvo jelo ili piće sa sastojcima." action={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line">
             {list.map(({ d, m, a }) => (
-              <div key={d.id} className="grid grid-cols-2 items-center gap-3 px-5 py-4 hover:bg-slate-50/60 md:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))_auto]">
+              <div key={d.id} className="grid grid-cols-2 items-center gap-3 px-5 py-4 hover:bg-[#FBFAF7]/60 md:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))_auto]">
                 <button className="col-span-2 min-w-0 text-left md:col-span-1" onClick={() => setEdit(d)}>
                   <div className="truncate font-medium text-ink">{d.name}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400"><span>{outletLabel(d.outlet)}</span>·<span>{d.category || "–"}</span>·<span>{d.sales} porcija / 30 dana</span></div>

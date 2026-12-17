@@ -1,32 +1,45 @@
-import { Building2, Check, ChevronDown, ChevronUp, Coffee, FileSpreadsheet, FileUp, LogOut, Sparkles, TrendingUp, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useStore, type TourStep } from "../store";
 import { navigate } from "../router";
 import type { WorkspaceKind } from "../lib/types";
 
-const STEPS: { step: TourStep; title: string; text: string; icon: JSX.Element; path: string }[] = [
-  { step: 1, title: "Uvezi eRačun i vidi poskupljenje uživo", text: "Fiktivni XML račun dobavljača mijenja cijene, a pogođena jela mijenjaju boju.", icon: <FileUp size={18} />, path: "/app/namirnice" },
-  { step: 2, title: "Simuliraj +15 % na ključnoj namirnici", text: "Food cost i marža svih pogođenih jela, uz prijedlog nove cijene.", icon: <TrendingUp size={18} />, path: "/app/normativi" },
-  { step: 3, title: "Trošak doručka za 65 gostiju", text: "Švedski stol, trošak po gostu i usporedba s budžetom.", icon: <Coffee size={18} />, path: "/app/hotel" },
-  { step: 4, title: "Izvezi zakonski CSV/XML cjenik", text: "Aktualna i bazna cijena, spremno za objavu na webu (NN 132/2026).", icon: <FileSpreadsheet size={18} />, path: "/app/jelovnik" },
+const STEPS: { step: TourStep; title: string; text: string; path: string }[] = [
+  { step: 1, title: "Uvezi eRačun i vidi poskupljenje", text: "Fiktivni XML račun mijenja cijene; pogođena jela odmah mijenjaju status.", path: "/app/namirnice" },
+  { step: 2, title: "Simuliraj +15 % na ključnoj namirnici", text: "Food cost i marža svih pogođenih jela, uz prijedlog nove cijene.", path: "/app/normativi" },
+  { step: 3, title: "Trošak doručka za 65 gostiju", text: "Švedski stol, trošak po gostu i usporedba s budžetom.", path: "/app/hotel" },
+  { step: 4, title: "Izvezi zakonski CSV/XML cjenik", text: "Aktualna i bazna cijena, spremno za objavu (NN 132/2026).", path: "/app/jelovnik" },
 ];
 
-export function WorkspaceSwitch({ compact = false, stacked = false }: { compact?: boolean; stacked?: boolean }) {
+/** Tekstualni prekidač radnog prostora: Restoran | Hotel | Moji podaci. */
+export function WorkspaceSwitch({ stacked = false }: { compact?: boolean; stacked?: boolean }) {
   const { state, switchWorkspace, leaveDemo } = useStore();
-  const opts: { id: WorkspaceKind; label: string; icon: JSX.Element }[] = [
-    { id: "demo-restoran", label: compact ? "Restoran" : "Restoran demo", icon: <UtensilsCrossed size={14} /> },
-    { id: "demo-hotel", label: compact ? "Hotel" : "Hotel demo", icon: <Building2 size={14} /> },
-    { id: "own", label: compact ? "Moji podaci" : "Vlastiti podaci", icon: <Check size={14} /> },
+  const opts: { id: WorkspaceKind; label: string }[] = [
+    { id: "demo-restoran", label: "Restoran" },
+    { id: "demo-hotel", label: "Hotel" },
+    { id: "own", label: "Moji podaci" },
   ];
+  if (stacked) {
+    return (
+      <div className="flex flex-col">
+        {opts.map((o) => (
+          <button key={o.id} onClick={() => (o.id === "own" ? leaveDemo() : switchWorkspace(o.id))} className={`flex items-center justify-between py-1.5 text-left text-[13px] transition-colors ${state.kind === o.id ? "font-semibold text-ink" : "text-stoneink hover:text-ink"}`}>
+            {o.id === "own" ? "Moji podaci" : `Simulacija · ${o.label.toLowerCase()}`}
+            {state.kind === o.id && <Check size={14} strokeWidth={1.75} />}
+          </button>
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className={stacked ? "grid gap-1 rounded-xl bg-white/10 p-1 ring-1 ring-white/15" : "inline-flex rounded-xl bg-white/10 p-1 ring-1 ring-white/15"}>
+    <div className="inline-flex items-center rounded-md border border-line bg-paper p-0.5" role="group" aria-label="Radni prostor">
       {opts.map((o) => (
         <button
           key={o.id}
           onClick={() => (o.id === "own" ? leaveDemo() : switchWorkspace(o.id))}
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${state.kind === o.id ? "bg-white text-teal-deep shadow" : "text-white/80 hover:text-white"}`}
+          aria-pressed={state.kind === o.id}
+          className={`whitespace-nowrap rounded-[4px] px-2 py-[3px] text-[12px] font-semibold transition-colors ${state.kind === o.id ? "bg-ink text-white" : "text-stoneink hover:text-ink"}`}
         >
-          {o.icon}
           {o.label}
         </button>
       ))}
@@ -41,9 +54,10 @@ export function DemoBar() {
 
 function DemoBarInner() {
   const { state, requestTour, switchWorkspace, leaveDemo, toast } = useStore();
-  const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 768);
+  const [open, setOpen] = useState(false);
   const [done, setDone] = useState<TourStep[]>([]);
   const ref = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -55,9 +69,18 @@ function DemoBarInner() {
       root.style.setProperty("--demo-h", "0px");
     };
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", h);
+    window.addEventListener("keydown", k);
+    return () => { document.removeEventListener("mousedown", h); window.removeEventListener("keydown", k); };
+  }, [open]);
 
   const run = (s: (typeof STEPS)[number]) => {
     setDone((d) => (d.includes(s.step) ? d : [...d, s.step]));
+    setOpen(false);
     if (s.step === 3 && state.kind !== "demo-hotel") {
       switchWorkspace("demo-hotel");
       toast("Prebačeno na Hotel Vidikovac (fiktivno) za scenarij doručka.");
@@ -65,50 +88,60 @@ function DemoBarInner() {
     } else requestTour(s.step);
     navigate(s.path);
   };
+  const next = STEPS.find((s) => !done.includes(s.step));
+  const name = state.settings.businessName.replace(/\s*\(fiktivno\)\s*/i, "");
 
   return (
-    <div ref={ref} className="sticky top-0 z-40 bg-gradient-to-r from-[#08302F] via-teal-deep to-[#0E4A47] text-white shadow-lg">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 md:flex-row md:items-center md:justify-between md:px-6">
-        <div className="flex items-center gap-2.5 text-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-950">
-            <Sparkles size={12} /> Simulacija · fiktivni podaci
-          </span>
-          <span className="hidden font-medium text-white/90 sm:inline">{state.settings.businessName}</span>
+    <div ref={ref} className="sticky top-0 z-40 border-b border-line bg-sand">
+      <div className="mx-auto flex h-10 items-center justify-between gap-3 px-3 md:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-ochre" aria-hidden />
+          <span className="sr-only min-[420px]:not-sr-only truncate text-[12.5px] text-stoneink"><span className="font-semibold text-ink">Simulacija</span><span className="hidden sm:inline"> · {name} · fiktivni podaci</span></span>
+          <WorkspaceSwitch />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <WorkspaceSwitch compact />
-          <button onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white/85 ring-1 ring-white/20 hover:bg-white/10">
-            Vođena tura {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        {next && (
+          <button onClick={() => run(next)} className="hidden min-w-0 items-center gap-1.5 truncate text-[12.5px] text-stoneink hover:text-ink lg:inline-flex">
+            <span className="font-mono text-[11px] text-muted">0{next.step}</span> {next.title} <ArrowRight size={13} strokeWidth={1.75} />
           </button>
-          <button
-            onClick={() => {
-              leaveDemo();
-              navigate("/app");
-              toast("Simulacija očišćena. Ovo su vaši podaci.");
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-teal-deep hover:bg-teal-soft"
-          >
-            <LogOut size={14} /> Pređi na svoje podatke (očisti simulaciju)
+        )}
+        <div className="relative shrink-0" ref={pop}>
+          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12.5px] font-semibold text-ink hover:bg-paper">
+            <span className="hidden sm:inline">Vođena tura</span><span className="sm:hidden">Tura</span>
+            <span className="num font-normal text-muted">{done.length}/4</span>
+            <ChevronDown size={14} strokeWidth={1.75} className={`transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
+          {open && (
+            <div className="absolute right-0 top-[calc(100%+6px)] w-[min(92vw,380px)] animate-rise overflow-hidden rounded-xl border border-line bg-paper shadow-xl">
+              <div className="border-b border-line px-5 py-4">
+                <div className="font-serif text-[20px] leading-tight text-ink">Vođena tura</div>
+                <div className="mt-0.5 text-[13px] text-stoneink">Četiri kratka scenarija na izmišljenim podacima.</div>
+              </div>
+              <ol>
+                {STEPS.map((s) => (
+                  <li key={s.step} className="border-b border-line last:border-b-0">
+                    <button onClick={() => run(s)} className="group flex w-full items-start gap-4 px-5 py-3.5 text-left hover:bg-[#FBFAF7]">
+                      <span className={`mt-0.5 font-mono text-[11px] ${done.includes(s.step) ? "text-positive" : "text-muted"}`}>{done.includes(s.step) ? <Check size={14} strokeWidth={2} /> : `0${s.step}`}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[14px] font-semibold leading-snug text-ink">{s.title}</span>
+                        <span className="mt-0.5 block text-[12.5px] leading-snug text-stoneink">{s.text}</span>
+                      </span>
+                      <ArrowRight size={14} strokeWidth={1.5} className="mt-1 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className="border-t border-line bg-[#FBFAF7] px-5 py-3">
+                <button
+                  onClick={() => { setOpen(false); leaveDemo(); navigate("/app"); toast("Simulacija očišćena. Ovo su vaši podaci."); }}
+                  className="text-[13px] font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+                >
+                  Pređi na svoje podatke (očisti simulaciju)
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
-      {open && (
-        <div className="border-t border-white/10">
-          <div className="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 md:grid md:grid-cols-4 md:px-6">
-            {STEPS.map((s) => (
-              <button key={s.step} onClick={() => run(s)} className="group flex min-w-[240px] items-start gap-3 rounded-xl bg-white/[0.07] p-3 text-left ring-1 ring-white/10 transition hover:bg-white/[0.14] md:min-w-0">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${done.includes(s.step) ? "bg-emerald-400 text-emerald-950" : "bg-white/15 text-white"}`}>
-                  {done.includes(s.step) ? <Check size={16} /> : s.icon}
-                </span>
-                <span>
-                  <span className="block text-[13px] font-semibold leading-snug">{s.step}. {s.title}</span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-white/60">{s.text}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, ChefHat, Hotel, LayoutDashboard, MoreHorizontal, Receipt, Settings as SettingsIcon, ThermometerSnowflake, X } from "lucide-react";
+import { BookOpen, Boxes, ChefHat, Hotel, LayoutGrid, Menu, Receipt, Settings as SettingsIcon, ThermometerSnowflake, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { navigate, usePath } from "./router";
 import { useStore } from "./store";
@@ -17,31 +17,32 @@ import Jelovnik from "./pages/Jelovnik";
 import Postavke from "./pages/Postavke";
 
 interface NavItem { path: string; label: string; short: string; icon: ReactNode; el: () => JSX.Element }
+const I = { size: 18, strokeWidth: 1.5 };
 const NAV: NavItem[] = [
-  { path: "/app", label: "Pregled", short: "Pregled", icon: <LayoutDashboard size={20} />, el: Dashboard },
-  { path: "/app/namirnice", label: "eRačun i namirnice", short: "Namirnice", icon: <Receipt size={20} />, el: Namirnice },
-  { path: "/app/normativi", label: "Normativi i food cost", short: "Normativi", icon: <ChefHat size={20} />, el: Normativi },
-  { path: "/app/skladiste", label: "Skladište i inventura", short: "Skladište", icon: <Boxes size={20} />, el: Skladiste },
-  { path: "/app/hotel", label: "Doručak, banketi, otpad", short: "Hotel", icon: <Hotel size={20} />, el: HotelPage },
-  { path: "/app/haccp", label: "HACCP evidencije", short: "HACCP", icon: <ThermometerSnowflake size={20} />, el: Haccp },
-  { path: "/app/jelovnik", label: "Jelovnik i cjenik", short: "Jelovnik", icon: <BookOpen size={20} />, el: Jelovnik },
-  { path: "/app/postavke", label: "Postavke i pretplata", short: "Postavke", icon: <SettingsIcon size={20} />, el: Postavke },
+  { path: "/app", label: "Pregled", short: "Pregled", icon: <LayoutGrid {...I} />, el: Dashboard },
+  { path: "/app/namirnice", label: "eRačun i namirnice", short: "Namirnice", icon: <Receipt {...I} />, el: Namirnice },
+  { path: "/app/normativi", label: "Normativi i food cost", short: "Normativi", icon: <ChefHat {...I} />, el: Normativi },
+  { path: "/app/skladiste", label: "Skladište i inventura", short: "Skladište", icon: <Boxes {...I} />, el: Skladiste },
+  { path: "/app/hotel", label: "Doručak, banketi, otpad", short: "Hotel", icon: <Hotel {...I} />, el: HotelPage },
+  { path: "/app/haccp", label: "HACCP evidencije", short: "HACCP", icon: <ThermometerSnowflake {...I} />, el: Haccp },
+  { path: "/app/jelovnik", label: "Jelovnik i cjenik", short: "Jelovnik", icon: <BookOpen {...I} />, el: Jelovnik },
+  { path: "/app/postavke", label: "Postavke i pretplata", short: "Postavke", icon: <SettingsIcon {...I} />, el: Postavke },
 ];
 const MOBILE_MAIN = NAV.slice(0, 4);
 
 function OutletSwitcher() {
   const { outlet, setOutlet, outlets } = useStore();
-  const opts: { id: Outlet | "all"; label: string }[] = [{ id: "all", label: "Svi objekti" }, ...outlets];
+  const opts: { id: Outlet | "all"; label: string }[] = [{ id: "all", label: "Sva mjesta" }, ...outlets];
   if (outlets.length < 2) return null;
   return (
-    <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1" role="tablist" aria-label="Prodajno mjesto">
+    <div className="no-scrollbar -mx-1 flex gap-5 overflow-x-auto px-1" role="tablist" aria-label="Prodajno mjesto">
       {opts.map((o) => (
         <button
           key={o.id}
           role="tab"
           aria-selected={outlet === o.id}
           onClick={() => setOutlet(o.id)}
-          className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition ${outlet === o.id ? "bg-teal-deep text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+          className={`-mb-px whitespace-nowrap border-b py-1 text-[13px] font-semibold transition-colors ${outlet === o.id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
         >
           {o.label}
         </button>
@@ -55,28 +56,31 @@ function Toast() {
   if (!toastMsg) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center px-4 md:bottom-8">
-      <div className="max-w-md rounded-xl bg-ink px-4 py-2.5 text-center text-sm font-medium text-white shadow-2xl">{toastMsg}</div>
+      <div className="flex max-w-md animate-rise items-center gap-2.5 rounded-lg bg-ink px-4 py-2.5 text-[13px] font-medium text-white shadow-xl">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#93B49E]" />
+        {toastMsg}
+      </div>
     </div>
   );
 }
 
 function MoreSheet({ onClose, current }: { onClose: () => void; current: string }) {
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm md:hidden" onClick={onClose}>
-      <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+20px)]" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between">
-          <span className="font-semibold text-ink">Svi moduli</span>
-          <button className="rounded-full p-2 text-slate-500 hover:bg-slate-100" onClick={onClose} aria-label="Zatvori"><X size={18} /></button>
+    <div className="fixed inset-0 z-50 bg-[#161513]/30 md:hidden" onClick={onClose}>
+      <div className="absolute inset-x-0 bottom-0 animate-rise rounded-t-xl border-t border-line bg-paper pb-[calc(env(safe-area-inset-bottom)+12px)]" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <span className="font-serif text-[22px] text-ink">Moduli</span>
+          <button className="rounded-md p-1.5 text-muted hover:bg-sand" onClick={onClose} aria-label="Zatvori"><X size={18} strokeWidth={1.5} /></button>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div>
           {NAV.map((n) => (
-            <button key={n.path} onClick={() => { navigate(n.path); onClose(); }} className={`flex items-center gap-3 rounded-2xl border px-3 py-3 text-left text-sm font-medium ${n.path === current ? "border-teal-deep bg-teal-soft text-teal-deep" : "border-slate-200 text-slate-700"}`}>
-              {n.icon}
-              {n.short}
+            <button key={n.path} onClick={() => { navigate(n.path); onClose(); }} className={`flex w-full items-center gap-3.5 border-b border-line px-5 py-3.5 text-left text-[15px] ${n.path === current ? "font-semibold text-ink" : "text-stoneink"}`}>
+              <span className={n.path === current ? "text-ink" : "text-muted"}>{n.icon}</span>
+              {n.label}
             </button>
           ))}
         </div>
-        <button onClick={() => { navigate("/"); onClose(); }} className="mt-4 w-full rounded-2xl bg-slate-50 py-3 text-sm font-medium text-slate-600">O Horeviju i cijene</button>
+        <button onClick={() => { navigate("/"); onClose(); }} className="w-full px-5 py-4 text-left text-[14px] font-semibold text-ink underline decoration-line underline-offset-4">O Horeviju i cijene</button>
       </div>
     </div>
   );
@@ -89,61 +93,66 @@ function AppShell({ path }: { path: string }) {
   const Page = current.el;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-canvas">
       <DemoBar />
-      <aside className={`fixed bottom-0 left-0 z-30 hidden w-64 flex-col bg-teal-deep px-4 py-6 text-white md:flex ${isDemo ? "top-0 md:top-[var(--demo-h,0px)]" : "top-0"}`}>
-        <button className="px-2 text-left" onClick={() => navigate("/")}>
-          <Logo light />
-          <div className="mt-1 truncate pl-[42px] text-xs text-white/50">{state.settings.businessName || "Moj objekt"}</div>
+      <aside className={`fixed bottom-0 left-0 z-30 hidden w-[248px] flex-col border-r border-line bg-side px-4 pb-5 pt-6 md:flex ${isDemo ? "top-[var(--demo-h,0px)]" : "top-0"}`}>
+        <button className="px-2 text-left" onClick={() => navigate("/")} aria-label="Horevio početna">
+          <Logo />
+          <div className="mt-2 truncate text-[12px] text-muted">{state.settings.businessName || "Moj objekt"}</div>
         </button>
-        <nav className="mt-8 flex flex-1 flex-col gap-1">
+        <nav className="mt-8 flex flex-1 flex-col gap-0.5">
           {NAV.map((n) => {
             const active = n.path === current.path;
             return (
-              <button key={n.path} onClick={() => navigate(n.path)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${active ? "bg-white text-teal-deep shadow-sm" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
-                {n.icon}
+              <button key={n.path} onClick={() => navigate(n.path)} aria-current={active ? "page" : undefined} className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-left text-[13.5px] transition-colors ${active ? "bg-paper font-semibold text-ink shadow-[0_0_0_1px_#E6E1D6]" : "text-stoneink hover:bg-[#EAE6DD] hover:text-ink"}`}>
+                {active && <span className="absolute left-0 top-2 bottom-2 w-px bg-ink" />}
+                <span className={active ? "text-ink" : "text-muted"}>{n.icon}</span>
                 {n.label}
               </button>
             );
           })}
         </nav>
         {!isDemo && (
-          <div className="rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10">
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-white/50">Isprobaj simulaciju</div>
+          <div className="border-t border-line px-2 pt-4">
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Isprobaj simulaciju</div>
             <WorkspaceSwitch stacked />
           </div>
         )}
+        <div className="mt-4 px-2 text-[11px] text-muted">Podaci ostaju u ovom pregledniku dok se ne prijavite.</div>
       </aside>
 
-      <div className="md:pl-64">
-        <header className={`sticky z-20 border-b border-slate-200/70 bg-alabaster/85 backdrop-blur-md ${isDemo ? "top-[var(--demo-h,0px)]" : "top-0"}`}>
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="md:pl-[248px]">
+        <header className={`sticky z-20 border-b border-line bg-canvas/90 backdrop-blur-md ${isDemo ? "top-[var(--demo-h,0px)]" : "top-0"}`}>
+          <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 pb-0 pt-3 md:h-14 md:flex-row md:items-end md:justify-between md:px-10 md:pb-0 md:pt-0">
             <div className="flex items-center justify-between md:hidden">
-              <Logo />
-              <span className="text-xs font-medium text-slate-500">{current.short}</span>
+              <button onClick={() => navigate("/")} aria-label="Horevio početna"><Logo size={22} /></button>
+              <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">{current.short}</span>
             </div>
-            <div className="hidden text-sm font-medium text-slate-500 md:block">{current.label}</div>
-            <OutletSwitcher />
+            <div className="hidden pb-4 text-[13px] text-muted md:block"><span className="text-stoneink">{state.settings.businessName || "Moj objekt"}</span> <span className="mx-1.5 text-line">/</span> <span className="font-semibold text-ink">{current.label}</span></div>
+            <div className="md:pb-[13px]"><OutletSwitcher /></div>
+            <div className="h-1 md:hidden" />
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 md:px-8 md:pb-16 md:pt-8">
+        <main className="mx-auto max-w-6xl px-4 pb-28 pt-8 md:px-10 md:pb-20 md:pt-10">
           <Page />
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         <div className="grid grid-cols-5">
           {MOBILE_MAIN.map((n) => {
             const active = n.path === current.path;
             return (
-              <button key={n.path} onClick={() => navigate(n.path)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${active ? "text-teal-deep" : "text-slate-400"}`}>
-                <span className={`rounded-full px-4 py-1 transition ${active ? "bg-teal-soft" : ""}`}>{n.icon}</span>
+              <button key={n.path} onClick={() => navigate(n.path)} aria-current={active ? "page" : undefined} className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[10.5px] font-semibold ${active ? "text-ink" : "text-muted"}`}>
+                {active && <span className="absolute top-0 h-px w-8 bg-ink" />}
+                {n.icon}
                 {n.short}
               </button>
             );
           })}
-          <button onClick={() => setMore(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${MOBILE_MAIN.includes(current) ? "text-slate-400" : "text-teal-deep"}`}>
-            <span className={`rounded-full px-4 py-1 ${MOBILE_MAIN.includes(current) ? "" : "bg-teal-soft"}`}><MoreHorizontal size={20} /></span>
+          <button onClick={() => setMore(true)} className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[10.5px] font-semibold ${MOBILE_MAIN.includes(current) ? "text-muted" : "text-ink"}`}>
+            {!MOBILE_MAIN.includes(current) && <span className="absolute top-0 h-px w-8 bg-ink" />}
+            <Menu {...I} />
             Više
           </button>
         </div>

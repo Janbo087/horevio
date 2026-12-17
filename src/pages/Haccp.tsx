@@ -13,7 +13,7 @@ function DevicesModal({ onClose }: { onClose: () => void }) {
   const [d, setD] = useState<TempDevice>({ id: "", name: "", min: 0, max: 4 });
   return (
     <Modal open onClose={onClose} title="Rashladni uređaji">
-      <div className="divide-y divide-slate-100 rounded-xl border border-slate-100">
+      <div className="divide-y divide-line rounded-xl border border-line">
         {state.devices.map((x) => (
           <div key={x.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
             <span className="font-medium text-ink">{x.name}</span>
@@ -48,7 +48,7 @@ function DailySheet({ date }: { date: string }) {
       <table className="mt-1 w-full text-sm">
         <thead><tr className="border-b border-slate-300 text-left text-xs text-slate-500"><th className="py-1.5">Vrijeme</th><th>Uređaj</th><th>Raspon</th><th className="text-right">Izmjereno</th><th>Status</th><th>Napomena</th></tr></thead>
         <tbody>
-          {logs.map((l) => { const d = dev.get(l.deviceId); return <tr key={l.id} className="border-b border-slate-100"><td className="py-1.5">{l.time}</td><td>{d?.name}</td><td>{d ? `${d.min} do ${d.max} °C` : ""}</td><td className="text-right">{fmtT(l.temp)}</td><td>{logStatus(l, state.devices) === "ok" ? "OK" : "Upozorenje"}</td><td>{l.note}</td></tr>; })}
+          {logs.map((l) => { const d = dev.get(l.deviceId); return <tr key={l.id} className="border-b border-line"><td className="py-1.5">{l.time}</td><td>{d?.name}</td><td>{d ? `${d.min} do ${d.max} °C` : ""}</td><td className="text-right">{fmtT(l.temp)}</td><td>{logStatus(l, state.devices) === "ok" ? "OK" : "Upozorenje"}</td><td>{l.note}</td></tr>; })}
           {!logs.length && <tr><td colSpan={6} className="py-3 text-slate-400">Nema mjerenja.</td></tr>}
         </tbody>
       </table>
@@ -56,7 +56,7 @@ function DailySheet({ date }: { date: string }) {
       <table className="mt-1 w-full text-sm">
         <thead><tr className="border-b border-slate-300 text-left text-xs text-slate-500"><th className="py-1.5">Dobavljač</th><th>Proizvod</th><th className="text-right">Temp.</th><th>Ambalaža</th><th>Prihvaćeno</th><th>Napomena</th></tr></thead>
         <tbody>
-          {dels.map((x) => <tr key={x.id} className="border-b border-slate-100"><td className="py-1.5">{x.supplier}</td><td>{x.product}</td><td className="text-right">{fmtT(x.temp)}</td><td>{x.packagingOk ? "ispravna" : "oštećena"}</td><td>{x.accepted ? "da" : "ne"}</td><td>{x.note}</td></tr>)}
+          {dels.map((x) => <tr key={x.id} className="border-b border-line"><td className="py-1.5">{x.supplier}</td><td>{x.product}</td><td className="text-right">{fmtT(x.temp)}</td><td>{x.packagingOk ? "ispravna" : "oštećena"}</td><td>{x.accepted ? "da" : "ne"}</td><td>{x.note}</td></tr>)}
           {!dels.length && <tr><td colSpan={6} className="py-3 text-slate-400">Nema prijema.</td></tr>}
         </tbody>
       </table>
@@ -106,7 +106,7 @@ export default function Haccp() {
         </>}
       />
       {missing.length > 0 && date === localTodayIso() && (
-        <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Danas još nije izmjereno: <b>{missing.map((d) => d.name).join(", ")}</b>.</div>
+        <div className="mb-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#A16207]">Danas još nije izmjereno: <b>{missing.map((d) => d.name).join(", ")}</b>.</div>
       )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -123,7 +123,7 @@ export default function Haccp() {
               <button className="btn-primary" disabled={!device} onClick={addLog}><Plus size={16} /> Upiši mjerenje</button>
             </div>
           </div>
-          <div className="divide-y divide-slate-100 border-t border-slate-100">
+          <div className="divide-y divide-line border-t border-line">
             {logs.map((l) => {
               const d = state.devices.find((x) => x.id === l.deviceId);
               const ok = logStatus(l, state.devices) === "ok";
@@ -147,8 +147,8 @@ export default function Haccp() {
               <Field label="Proizvod"><input className="input" value={dl.product} onChange={(e) => setDl({ ...dl, product: e.target.value })} /></Field>
               <Field label="Izmjereno °C"><NumInput value={dl.temp} step="0.1" onChange={(n) => setDl({ ...dl, temp: n, touched: false })} /></Field>
               <Field label="Najviše dopušteno °C"><NumInput value={dl.maxTemp} step="0.5" onChange={(n) => setDl({ ...dl, maxTemp: n, touched: false })} /></Field>
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><input type="checkbox" className="accent-[#0B3B3C]" checked={dl.packagingOk} onChange={(e) => setDl({ ...dl, packagingOk: e.target.checked, touched: false })} /> Ambalaža ispravna</label>
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><input type="checkbox" className="accent-[#0B3B3C]" checked={accepted} onChange={(e) => setDl({ ...dl, accepted: e.target.checked, touched: true })} /> Roba prihvaćena</label>
+              <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm"><input type="checkbox" className="accent-[#0B3B3C]" checked={dl.packagingOk} onChange={(e) => setDl({ ...dl, packagingOk: e.target.checked, touched: false })} /> Ambalaža ispravna</label>
+              <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm"><input type="checkbox" className="accent-[#0B3B3C]" checked={accepted} onChange={(e) => setDl({ ...dl, accepted: e.target.checked, touched: true })} /> Roba prihvaćena</label>
               <Field label="Napomena" className="col-span-2"><input className="input" value={dl.note} onChange={(e) => setDl({ ...dl, note: e.target.value })} /></Field>
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -156,7 +156,7 @@ export default function Haccp() {
               <button className="btn-primary" disabled={!dl.supplier.trim() || !dl.product.trim()} onClick={addDelivery}><Plus size={16} /> Upiši prijem</button>
             </div>
           </div>
-          <div className="divide-y divide-slate-100 border-t border-slate-100">
+          <div className="divide-y divide-line border-t border-line">
             {dels.map((x) => (
               <div key={x.id} className={`flex items-center justify-between gap-3 px-5 py-3 ${x.accepted ? "" : "bg-rose-50/40"}`}>
                 <div className="min-w-0"><div className="truncate text-sm font-medium text-ink">{x.product} · <span className="tabular-nums">{fmtT(x.temp)}</span></div><div className="truncate text-xs text-slate-400">{x.supplier}{x.note ? " · " + x.note : ""}</div></div>
