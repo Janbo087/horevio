@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export function navigate(to: string) {
-  if (location.pathname === to) return;
+  if (location.pathname + location.search === to) return;
   history.pushState(null, "", to);
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0 });

@@ -1,4 +1,4 @@
-import type { AllergenId, Breakfast, Dish, Ingredient, RecipeLine } from "./types";
+import type { AllergenId, Banquet, Breakfast, Dish, Ingredient, RecipeLine } from "./types";
 import { ALLERGENS, FC_AMBER, FC_GREEN } from "./constants";
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -76,4 +76,51 @@ export function simulate(dishes: Dish[], ingredients: Ingredient[], ingredientId
   return dishes
     .filter((d) => ingredientId === "all" || d.lines.some((l) => l.ingredientId === ingredientId))
     .map((dish) => ({ dish, before: dishMetrics(dish, base), after: dishMetrics(dish, changed) }));
+}
+
+/** Prodajna cijena s PDV-om koja drži ciljani food cost; zaokruženo naviše na 0,10 €. */
+export function suggestedPrice(cost: number, targetFcPct: number, vatPct: number): number {
+  if (cost <= 0 || targetFcPct <= 0) return 0;
+  const gross = (cost / (targetFcPct / 100)) * (1 + vatPct / 100);
+  return Math.ceil(round2(gross) * 10 - 1e-9) / 10;
+}
+
+export interface BanquetQuote {
+  foodCostPerPerson: number;
+  costPerPerson: number;
+  totalCost: number;
+  netPerPerson: number;
+  revenueNet: number;
+  revenueGross: number;
+  margin: number;
+  marginPct: number;
+  foodCostPct: number;
+  suggestedPerPerson: number;
+}
+
+/** Kalkulacija banketa: trošak jela iz normativa + dodatni trošak po osobi. */
+export function banquetQuote(b: Banquet, dishes: Dish[], prices: PriceMap, targetFcPct: number): BanquetQuote {
+  const byId = new Map(dishes.map((d) => [d.id, d]));
+  const foodCostPerPerson = b.items.reduce((s, it) => {
+    const d = byId.get(it.dishId);
+    return s + (d ? dishCost(d, prices) * it.qtyPerGuest : 0);
+  }, 0);
+  const costPerPerson = foodCostPerPerson + b.extraCostPerPerson;
+  const guests = Math.max(0, b.guests);
+  const netPerPerson = netPrice(b.pricePerPerson, b.vat);
+  const revenueNet = netPerPerson * guests;
+  const totalCost = costPerPerson * guests;
+  const margin = revenueNet - totalCost;
+  return {
+    foodCostPerPerson,
+    costPerPerson,
+    totalCost,
+    netPerPerson,
+    revenueNet,
+    revenueGross: b.pricePerPerson * guests,
+    margin,
+    marginPct: revenueNet > 0 ? (margin / revenueNet) * 100 : 0,
+    foodCostPct: netPerPerson > 0 ? (foodCostPerPerson / netPerPerson) * 100 : 0,
+    suggestedPerPerson: suggestedPrice(foodCostPerPerson, targetFcPct, b.vat) + round2(b.extraCostPerPerson * (1 + b.vat / 100)),
+  };
 }

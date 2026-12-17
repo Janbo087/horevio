@@ -1,5 +1,7 @@
-import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { ChevronDown, Printer, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useStore } from "../store";
 import type { AllergenId } from "../lib/types";
 import { ALLERGEN_LABEL, ALLERGEN_NO } from "../lib/constants";
 import { fcStatus } from "../lib/calc";
@@ -141,5 +143,128 @@ export function NumInput({ value, onChange, step = "0.01", min, className = "", 
       onChange={(e) => onChange(e.target.value === "" ? 0 : Number(e.target.value))}
       {...rest}
     />
+  );
+}
+
+export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: string; icon?: ReactNode; badge?: ReactNode }[] }) {
+  return (
+    <div className="no-scrollbar -mx-1 mb-6 flex gap-1 overflow-x-auto px-1">
+      <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+        {items.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => onChange(t.id)}
+            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition ${value === t.id ? "bg-teal-deep text-white shadow" : "text-slate-600 hover:bg-slate-50"}`}
+          >
+            {t.icon}
+            {t.label}
+            {t.badge}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Sparkline({ values, width = 84, height = 26, className = "" }: { values: number[]; width?: number; height?: number; className?: string }) {
+  if (values.length < 2) return <span className="text-xs text-slate-300">–</span>;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * (width - 4) + 2, height - 3 - ((v - min) / span) * (height - 6)]);
+  const up = values[values.length - 1] > values[values.length - 2];
+  const down = values[values.length - 1] < values[values.length - 2];
+  const color = up ? "#e11d48" : down ? "#059669" : "#64748b";
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const last = pts[pts.length - 1];
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden>
+      <path d={d} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={last[0]} cy={last[1]} r={2.6} fill={color} />
+    </svg>
+  );
+}
+
+export function PriceChart({ points, unit }: { points: { date: string; price: number }[]; unit: string }) {
+  if (points.length < 2) return <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">Povijest cijena nastaje s prvim eRačunom ili izmjenom cijene.</div>;
+  const W = 520, H = 180, P = 28;
+  const vals = points.map((p) => p.price);
+  const min = Math.min(...vals) * 0.97, max = Math.max(...vals) * 1.03;
+  const x = (i: number) => P + (i / (points.length - 1)) * (W - P * 2);
+  const y = (v: number) => H - P - ((v - min) / (max - min || 1)) * (H - P * 2);
+  const d = points.map((p, i) => (i ? "L" : "M") + x(i) + " " + y(p.price)).join(" ");
+  const area = d + ` L ${x(points.length - 1)} ${H - P} L ${x(0)} ${H - P} Z`;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Povijest cijena">
+      <defs>
+        <linearGradient id="pc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0B3B3C" stopOpacity="0.18" /><stop offset="1" stopColor="#0B3B3C" stopOpacity="0" /></linearGradient>
+      </defs>
+      {[0, 0.5, 1].map((t) => <line key={t} x1={P} x2={W - P} y1={P + t * (H - P * 2)} y2={P + t * (H - P * 2)} stroke="#e2e8f0" strokeDasharray="3 4" />)}
+      <path d={area} fill="url(#pc)" />
+      <path d={d} fill="none" stroke="#0B3B3C" strokeWidth={2.5} strokeLinejoin="round" />
+      {points.map((p, i) => (
+        <g key={i}>
+          <circle cx={x(i)} cy={y(p.price)} r={4} fill="#fff" stroke="#0B3B3C" strokeWidth={2} />
+          <text x={x(i)} y={y(p.price) - 10} textAnchor="middle" fontSize="11" fill="#0F172A" fontWeight="600">{p.price.toFixed(2).replace(".", ",")}</text>
+          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="#94a3b8">{p.date.slice(8, 10)}.{p.date.slice(5, 7)}.</text>
+        </g>
+      ))}
+      <text x={P} y={14} fontSize="10" fill="#94a3b8">€ / {unit}</text>
+    </svg>
+  );
+}
+
+/** Pregled za ispis: sadržaj se prikazuje u modalu i ispisuje bez ostatka aplikacije. */
+export function PrintSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => setRoot(document.getElementById("print-root")), []);
+  if (!open) return null;
+  return (
+    <>
+      <Modal open wide onClose={onClose} title={title} footer={<><button className="btn-ghost" onClick={onClose}>Zatvori</button><button className="btn-primary" onClick={() => window.print()}><Printer size={16} /> Ispiši / spremi PDF</button></>}>
+        <div className="print-doc rounded-xl border border-slate-200 bg-white p-6">{children}</div>
+      </Modal>
+      {root && createPortal(<div className="print-doc">{children}</div>, root)}
+    </>
+  );
+}
+
+export function Accordion({ items }: { items: { q: string; a: ReactNode }[] }) {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      {items.map((it, i) => (
+        <div key={i}>
+          <button className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium text-ink hover:bg-slate-50" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
+            {it.q}
+            <ChevronDown size={18} className={`shrink-0 text-slate-400 transition ${open === i ? "rotate-180" : ""}`} />
+          </button>
+          {open === i && <div className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{it.a}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function StatusPill({ ok, okText = "OK", badText = "Upozorenje" }: { ok: boolean; okText?: string; badText?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${ok ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20" : "bg-rose-50 text-rose-700 ring-rose-600/20"}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${ok ? "bg-emerald-500" : "bg-rose-500"}`} />
+      {ok ? okText : badText}
+    </span>
+  );
+}
+
+export function OutletSelect({ value, onChange, includeAll = false, className = "" }: { value: string; onChange: (v: string) => void; includeAll?: boolean; className?: string }) {
+  // Opcije dolaze iz postavki objekta; komponenta se koristi unutar StoreProvidera.
+  return <OutletSelectInner value={value} onChange={onChange} includeAll={includeAll} className={className} />;
+}
+function OutletSelectInner({ value, onChange, includeAll, className }: { value: string; onChange: (v: string) => void; includeAll: boolean; className: string }) {
+  const { outlets } = useStore();
+  return (
+    <select className={`input ${className}`} value={value} onChange={(e) => onChange(e.target.value)}>
+      {includeAll && <option value="all">Sva prodajna mjesta</option>}
+      {outlets.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+    </select>
   );
 }

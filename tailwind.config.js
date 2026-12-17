@@ -11,6 +11,8 @@ export default {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
       },
+      keyframes: { scan: { "0%": { top: "-10%" }, "100%": { top: "100%" } } },
+      animation: { scan: "scan 1.4s ease-in-out infinite" },
       boxShadow: { card: "0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -12px rgba(15,23,42,0.08)" },
     },
   },

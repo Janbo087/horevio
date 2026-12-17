@@ -1,47 +1,59 @@
-import type { AppState } from "../lib/types";
+import type { AppState, WorkspaceKind } from "../lib/types";
+import { normalizeState } from "../lib/state";
 
 /**
- * Granica pohrane. Danas: localStorage. Sutra: Supabase (auth + Postgres)
- * implementacijom istog sučelja, bez promjena u UI-ju.
+ * Granica pohrane. Lokalno: localStorage, odvojeno za vlastite podatke i simulaciju.
+ * U oblaku: services/sync.ts sprema isto stanje u Supabase (tablica workspace_snapshots).
  */
 export interface DataStore {
-  load(): AppState | null;
+  load(kind: WorkspaceKind): AppState | null;
   save(state: AppState): void;
-  clear(): void;
+  clear(kind: WorkspaceKind): void;
+  getActive(): WorkspaceKind | null;
+  setActive(kind: WorkspaceKind): void;
 }
 
-const KEY = "horevio:state:v1";
+const key = (k: WorkspaceKind) => (k === "own" ? "horevio:own:v2" : "horevio:demo:v2");
+const LEGACY = "horevio:state:v1";
+const ACTIVE = "horevio:active";
 
 export class LocalDataStore implements DataStore {
-  load(): AppState | null {
+  load(kind: WorkspaceKind): AppState | null {
     try {
-      const raw = localStorage.getItem(KEY);
-      return raw ? validateState(JSON.parse(raw)) : null;
+      const raw = localStorage.getItem(key(kind));
+      if (raw) {
+        const s = normalizeState(JSON.parse(raw));
+        return s.kind === kind ? s : null;
+      }
+      if (kind === "own") {
+        const legacy = localStorage.getItem(LEGACY);
+        if (legacy) {
+          const parsed = JSON.parse(legacy);
+          if (!parsed.isSample) return normalizeState(parsed, "own");
+        }
+      }
     } catch {
-      return null;
+      /* oštećeni podaci: krećemo ispočetka */
     }
+    return null;
   }
   save(state: AppState) {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(key(state.kind), JSON.stringify(state));
     } catch {
       /* puna pohrana ili privatni način rada */
     }
   }
-  clear() {
-    localStorage.removeItem(KEY);
+  clear(kind: WorkspaceKind) {
+    localStorage.removeItem(key(kind));
   }
-}
-
-export function validateState(x: unknown): AppState {
-  const s = x as AppState;
-  if (!s || typeof s !== "object" || s.schema !== 1) throw new Error("Nepoznat format sigurnosne kopije.");
-  for (const k of ["ingredients", "dishes", "waste"] as const) {
-    if (!Array.isArray(s[k])) throw new Error(`Sigurnosna kopija nema polje "${k}".`);
+  getActive(): WorkspaceKind | null {
+    const v = localStorage.getItem(ACTIVE);
+    return v === "own" || v === "demo-restoran" || v === "demo-hotel" ? v : null;
   }
-  if (!s.breakfast || !Array.isArray(s.breakfast.items)) throw new Error("Sigurnosna kopija nema podatke o doručku.");
-  if (!s.settings) throw new Error("Sigurnosna kopija nema postavke.");
-  return s;
+  setActive(kind: WorkspaceKind) {
+    localStorage.setItem(ACTIVE, kind);
+  }
 }
 
 export const dataStore: DataStore = new LocalDataStore();

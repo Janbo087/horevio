@@ -104,3 +104,27 @@ export function matchIngredient<T extends { id: string; name: string }>(lineName
     return iname.length > 2 && (ln.includes(iname) || iname.includes(ln));
   });
 }
+
+/** Provjera i čišćenje JSON-a koji vraća OCR servis (isti oblik kao ParsedInvoice). */
+export function normalizeOcrInvoice(x: unknown): ParsedInvoice {
+  const o = (x ?? {}) as Record<string, unknown>;
+  const lines = Array.isArray(o.lines) ? o.lines : [];
+  const units = ["kg", "l", "kom"];
+  const out: InvoiceLine[] = lines
+    .map((l) => {
+      const r = (l ?? {}) as Record<string, unknown>;
+      const quantity = Number(r.quantity) || 0;
+      const unitPrice = Number(r.unitPrice) || 0;
+      const unit = (units.includes(String(r.unit)) ? String(r.unit) : "kom") as Unit;
+      return { name: String(r.name ?? "").trim(), quantity, unit, unitCode: unit === "kg" ? "KGM" : unit === "l" ? "LTR" : "H87", unitPrice, lineTotal: Number(r.lineTotal) || quantity * unitPrice };
+    })
+    .filter((l) => l.name && l.unitPrice > 0);
+  if (!out.length) throw new InvoiceParseError("Na fotografiji nisu prepoznate stavke s cijenom.");
+  return {
+    supplier: String(o.supplier ?? "").trim() || "Nepoznat dobavljač",
+    number: String(o.number ?? "").trim(),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(o.date)) ? String(o.date) : "",
+    currency: "EUR",
+    lines: out,
+  };
+}

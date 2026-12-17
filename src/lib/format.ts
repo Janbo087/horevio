@@ -18,3 +18,11 @@ export const parseNum = (s: string) => {
   const n = parseFloat(String(s).replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(n) ? n : 0;
 };
+export const daysAgoIso = (n: number, from = new Date()) => {
+  const d = new Date(from);
+  d.setDate(d.getDate() - n);
+  const p = (x: number) => String(x).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+export const localTodayIso = () => daysAgoIso(0);
+export const nowTime = () => new Date().toTimeString().slice(0, 5);
