@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { withBase } from "../router";
 import { config, supabaseConfigured } from "./config";
 
 let client: Promise<SupabaseClient> | null = null;
@@ -31,7 +32,7 @@ export async function signUp(email: string, password: string, businessName: stri
   const { data, error } = await (await sb).auth.signUp({
     email,
     password,
-    options: { data: { business_name: businessName }, emailRedirectTo: location.origin + "/app" },
+    options: { data: { business_name: businessName }, emailRedirectTo: location.origin + withBase("/app") },
   });
   if (error) throw new Error(translate(error.message));
   return { user: data.user, needsConfirmation: !data.session };

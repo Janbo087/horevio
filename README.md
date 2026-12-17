@@ -83,6 +83,11 @@ Bez ključa gumb za fotografiju jasno javlja da čitanje nije uključeno; uvoz X
 
 Stripe ne naplaćuje mjesečnu članarinu, nego proviziju po uspješnoj transakciji.
 
+## Objava na GitHub Pages (javni repo)
+
+Workflow \`.github/workflows/deploy-pages.yml\` gradi aplikaciju s \`VITE_BASE_PATH=/horevio/\`, kopira \`index.html\` u \`404.html\` (osvježavanje dubokih ruta) i objavljuje \`dist/\`.
+Ista aplikacija radi pod \`/\` (Cloudflare Pages, s funkcijama za OCR i Stripe) i pod \`/horevio/\` (GitHub Pages, samo statički dio: simulacije i lokalni način rada).
+
 ## Prije javnog pokretanja
 
 - Upiši podatke pružatelja usluge u `src/config/legal.ts` (naziv, OIB, adresa, e-mail). Dok su prazni, pravne stranice to jasno prikazuju.

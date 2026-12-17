@@ -1,7 +1,9 @@
+import { hasServerFunctions } from "./config";
 import type { BillingInterval, PlanId } from "../lib/types";
 import { accessToken } from "./auth";
 
 export async function billingStatus(): Promise<{ configured: boolean }> {
+  if (!hasServerFunctions) return { configured: false };
   try {
     const r = await fetch("/api/stripe-checkout", { method: "GET" });
     if (!r.ok) return { configured: false };

@@ -1,3 +1,4 @@
+import { hasServerFunctions } from "./config";
 import { normalizeOcrInvoice, type ParsedInvoice } from "../lib/ubl";
 
 /**
@@ -5,6 +6,7 @@ import { normalizeOcrInvoice, type ParsedInvoice } from "../lib/ubl";
  * (Gemini Vision kad je postavljen GEMINI_API_KEY).
  */
 export async function ocrStatus(): Promise<{ configured: boolean }> {
+  if (!hasServerFunctions) return { configured: false };
   try {
     const r = await fetch("/api/ocr-invoice", { method: "GET" });
     if (!r.ok) return { configured: false };

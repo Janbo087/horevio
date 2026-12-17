@@ -3,14 +3,14 @@
   "short_name": "Horevio",
   "description": "Food cost, normativi, eRačun i cjenik za restorane i male hotele.",
   "lang": "hr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#FAF8F4",
   "theme_color": "#0B3B3C",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

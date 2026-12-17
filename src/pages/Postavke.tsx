@@ -1,4 +1,5 @@
 import { Building2, Check, CloudUpload, CreditCard, Database, Download, LogIn, LogOut, RotateCcw, Trash2, Upload, User } from "lucide-react";
+import { withBase } from "../router";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import type { BillingInterval, PlanId } from "../lib/types";
@@ -202,11 +203,11 @@ export default function Postavke() {
       if (plan === "restoran" || plan === "hotel") update((s) => ({ ...s, settings: { ...s.settings, plan } }));
       setTab("pretplata");
       toast("Plaćanje je uspjelo. Pretplata je aktivna.");
-      history.replaceState(null, "", "/app/postavke");
+      history.replaceState(null, "", withBase("/app/postavke"));
     } else if (status === "odustao") {
       setTab("pretplata");
       toast("Plaćanje je prekinuto.");
-      history.replaceState(null, "", "/app/postavke");
+      history.replaceState(null, "", withBase("/app/postavke"));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
