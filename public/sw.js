@@ -1,6 +1,6 @@
 // Horevio service worker: cache-first za statiku, network-first za navigaciju.
 // Radi i pod "/" (Cloudflare Pages) i pod "/horevio/" (GitHub Pages).
-const CACHE = "horevio-v2";
+const CACHE = "horevio-v3";
 const BASE = new URL("./", self.location.href).pathname;
 const SHELL = [BASE, BASE + "index.html", BASE + "icon.svg", BASE + "manifest.webmanifest"];
 
