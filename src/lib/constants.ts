@@ -44,7 +44,7 @@ export const defaultOutlets = (enabled: Outlet[] = ["restoran", "bar"], labels: 
   OUTLETS.map((o) => ({ id: o.id, label: labels[o.id] ?? o.label, enabled: enabled.includes(o.id) }));
 
 export const PLANS: { id: PlanId; name: string; monthly: number; yearly: number; tagline: string; features: string[] }[] = [
-  { id: "free", name: "Besplatno", monthly: 0, yearly: 0, tagline: "Bez kartice, bez roka", features: ["1 prodajno mjesto", "Do 25 normativa", "eRačun XML uvoz", "Alergeni i CSV/XML cjenik", "HACCP temperature"] },
-  { id: "restoran", name: "Restoran", monthly: 9.9, yearly: 99, tagline: "Za restorane, bistroe i konobe", features: ["Neograničeno normativa", "Foto računa (OCR)", "Menu engineering i „Što ako?”", "Skladište i inventura", "Sinkronizacija na više uređaja"] },
-  { id: "hotel", name: "Hotel / više prodajnih mjesta", monthly: 24.9, yearly: 249, tagline: "Restoran, bar, doručak, room service", features: ["Sve iz paketa Restoran", "Do 4 prodajna mjesta", "Trošak doručka po gostu", "Banketi i grupe", "Cjenik po prodajnom mjestu"] },
+  { id: "free", name: "Besplatno", monthly: 0, yearly: 0, tagline: "Za početak, bez kartice i bez roka", features: ["1 prodajno mjesto", "Do 25 normativa", "Uvoz eRačuna (XML)", "Alergeni i CSV/XML cjenik", "HACCP temperature"] },
+  { id: "restoran", name: "Restoran", monthly: 9.9, yearly: 99, tagline: "Za restoran, bistro ili konobu", features: ["Neograničeno normativa", "Račun s fotografije (OCR)", "Menu engineering i „Što ako?”", "Skladište i inventura", "Isti podaci na mobitelu i računalu"] },
+  { id: "hotel", name: "Hotel / više prodajnih mjesta", monthly: 24.9, yearly: 249, tagline: "Restoran, bar, doručak i room service u jednom", features: ["Sve iz paketa Restoran", "Do 4 prodajna mjesta", "Trošak doručka po gostu", "Banketi i grupe", "Cjenik po prodajnom mjestu"] },
 ];

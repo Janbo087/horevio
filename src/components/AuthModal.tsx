@@ -33,7 +33,7 @@ export function AuthModal({ onClose, initial = "login" }: { onClose: () => void;
         onClose();
       } else {
         const r = await signUp(email.trim(), password, business.trim());
-        if (r.needsConfirmation) setInfo("Poslali smo poveznicu za potvrdu na " + email.trim() + ". Nakon potvrde se prijavite.");
+        if (r.needsConfirmation) setInfo("Poslali smo poveznicu za potvrdu na " + email.trim() + ". Nakon potvrde se prijavi.");
         else {
           setUserEmail(r.user?.email ?? email.trim());
           toast("Račun je otvoren.");
@@ -53,7 +53,7 @@ export function AuthModal({ onClose, initial = "login" }: { onClose: () => void;
         <div className="space-y-3 text-sm text-slate-600">
           <p><b className="text-ink">Lokalni način rada.</b> Na ovoj instalaciji korisnički računi još nisu uključeni, pa se podaci spremaju samo u ovom pregledniku.</p>
           <p>Za prijavu i sinkronizaciju na više uređaja administrator postavlja <code className="rounded bg-slate-100 px-1">VITE_SUPABASE_URL</code> i <code className="rounded bg-slate-100 px-1">VITE_SUPABASE_ANON_KEY</code> (upute u README-u).</p>
-          <p>Do tada redovito preuzimajte JSON sigurnosnu kopiju u Postavkama.</p>
+          <p>Do tada redovito preuzimaj JSON sigurnosnu kopiju u Postavkama.</p>
         </div>
       </Modal>
     );

@@ -114,11 +114,11 @@ function AppShell({ path }: { path: string }) {
         </nav>
         {!isDemo && (
           <div className="border-t border-line px-2 pt-4">
-            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Isprobaj simulaciju</div>
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Pogledaj primjer</div>
             <WorkspaceSwitch stacked />
           </div>
         )}
-        <div className="mt-4 px-2 text-[11px] text-muted">Podaci ostaju u ovom pregledniku dok se ne prijavite.</div>
+        <div className="mt-4 px-2 text-[11px] text-muted">Dok se ne prijaviš, podaci ostaju samo u ovom pregledniku.</div>
       </aside>
 
       <div className="md:pl-[248px]">

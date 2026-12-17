@@ -120,13 +120,13 @@ function Onboarding() {
   const { switchWorkspace } = useStore();
   const steps = [
     { title: "Podaci objekta", text: "Naziv, OIB, prodajna mjesta i ciljani food cost.", path: "/app/postavke" },
-    { title: "Namirnice ili eRačun", text: "Učitajte XML eRačun dobavljača ili dodajte namirnice ručno.", path: "/app/namirnice" },
-    { title: "Prvi normativ", text: "Sastojci, neto količina i prinos. Food cost se računa sam.", path: "/app/normativi" },
+    { title: "Namirnice ili eRačun", text: "Učitaj XML eRačun dobavljača ili dodaj namirnice ručno.", path: "/app/namirnice" },
+    { title: "Prvi normativ", text: "Sastojci, neto količina i prinos. Food cost se izračuna sam.", path: "/app/normativi" },
   ];
   return (
     <div className="mb-10 grid overflow-hidden rounded-xl border border-line bg-paper md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="p-6 md:p-8">
-        <div className="font-serif text-[26px] leading-tight tracking-[-0.015em] text-ink">Početak u tri mirna koraka</div>
+        <div className="font-serif text-[26px] leading-tight tracking-[-0.015em] text-ink">Tri koraka do prvog food costa</div>
         <ol className="mt-5 border-t border-line">
           {steps.map((s, i) => (
             <li key={s.title} className="border-b border-line">
@@ -140,10 +140,10 @@ function Onboarding() {
         </ol>
       </div>
       <div className="flex flex-col justify-center gap-3 border-t border-line bg-canvas p-6 md:border-l md:border-t-0 md:p-8">
-        <div className="font-serif text-[22px] leading-tight text-ink">Prvo pogledati kako radi?</div>
-        <p className="text-[13.5px] leading-relaxed text-stoneink">Simulacija s izmišljenim restoranom ili hotelom. Vaši podaci ostaju netaknuti.</p>
-        <button className="btn-primary mt-1" onClick={() => switchWorkspace("demo-restoran")}>Pokreni simulaciju (Restoran)</button>
-        <button className="btn-ghost" onClick={() => switchWorkspace("demo-hotel")}>Pokreni simulaciju (Hotel)</button>
+        <div className="font-serif text-[22px] leading-tight text-ink">Želiš prvo vidjeti kako radi?</div>
+        <p className="text-[13.5px] leading-relaxed text-stoneink">Otvori izmišljeni restoran ili hotel. Tvoji podaci ostaju netaknuti.</p>
+        <button className="btn-primary mt-1" onClick={() => switchWorkspace("demo-restoran")}>Otvori primjer restorana</button>
+        <button className="btn-ghost" onClick={() => switchWorkspace("demo-hotel")}>Otvori primjer hotela</button>
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ export default function Dashboard() {
   const empty = state.kind === "own" && state.ingredients.length === 0 && state.dishes.length === 0;
 
   const healthy = rows.filter((r) => fcStatus(r.m.foodCostPct) === "ok").length;
-  const headline = empty ? "Dobro došli." : rows.length === 0 ? "Pregled" : healthy === rows.length ? "Sve je pod kontrolom." : `${healthy} od ${rows.length} jela u zdravoj marži.`;
+  const headline = empty ? "Dobro došli." : rows.length === 0 ? "Pregled" : healthy === rows.length ? "Sva jela drže ciljani food cost." : `${healthy} od ${rows.length} jela drži ciljani food cost.`;
   const subline = `${state.settings.businessName || "Moj objekt"}${outlet === "all" ? " · sva prodajna mjesta" : " · " + outletLabel(outlet)} · ciljani food cost ${pct(target, 0)}`;
 
   return (
@@ -219,29 +219,29 @@ export default function Dashboard() {
           <Kpi label="Vrijednost zalihe" value={eur(stockValue(state.ingredients, outlet))} hint={`${state.ingredients.filter((i) => stockIn(i, outlet) > 0).length} artikala na stanju`} />
         )}
         <Kpi label="Otpad, 30 dana" value={eur(waste)} hint={`${wasteList.length} unosa`} />
-        <Kpi label="Aktivni normativi" value={rows.length} hint={`od ${state.dishes.length} stavki jelovnika`} />
+        <Kpi label="Jela s normativom" value={rows.length} hint={`od ${state.dishes.length} na jelovniku`} />
       </KpiStrip>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <SectionTitle title="Food cost po jelu" right="najviši prvi" />
+          <SectionTitle title="Food cost po jelu" right="od najvišeg" />
           <div className="space-y-5 p-5 md:p-6">
             {topDishes.length ? topDishes.map((r) => <Bar key={r.d.id} label={r.d.name} sub={outletLabel(r.d.outlet)} value={r.m.foodCostPct} max={maxBar} />) : (
-              <Empty title="Još nema normativa" text="Dodajte jelo s barem jednim sastojkom i food cost se računa sam." action={<button className="btn-primary" onClick={() => navigate("/app/normativi")}>Dodaj normativ</button>} />
+              <Empty title="Još nema normativa" text="Dodaj jelo s barem jednim sastojkom i food cost se izračuna sam." action={<button className="btn-primary" onClick={() => navigate("/app/normativi")}>Dodaj normativ</button>} />
             )}
           </div>
         </Card>
 
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <SectionTitle title="Za pogledati" right={<span className="num font-mono">{alertCount}</span>} />
+            <SectionTitle title="Traži pažnju" right={<span className="num font-mono">{alertCount}</span>} />
             <div className="max-h-[460px] overflow-y-auto">
               {overTarget.map((r) => <AlertRow key={r.d.id} tone={fcStatus(r.m.foodCostPct) === "bad" ? "bad" : "warn"} title={r.d.name} sub={`food cost iznad cilja · ${outletLabel(r.d.outlet)}`} right={<span className={fcStatus(r.m.foodCostPct) === "bad" ? "text-terra" : "text-ochre"}>{pct(r.m.foodCostPct)}</span>} onClick={() => navigate("/app/normativi")} />)}
               {rising.map(({ i, ch }) => <AlertRow key={i.id} tone="warn" title={i.name} sub={`poskupljenje · ${eur(i.prevPrice)} → ${eur(i.price)} / ${i.unit}`} right={<span className="text-terra">{signedPct(ch)}</span>} onClick={() => navigate("/app/namirnice")} />)}
               {low.map((i) => <AlertRow key={i.id} tone="warn" title={i.name} sub={`niska zaliha · min. ${i.minStock} ${i.unit}`} right={<span className="text-ochre">{stockIn(i, "all").toLocaleString("hr-HR", { maximumFractionDigits: 2 })} {i.unit}</span>} onClick={() => navigate("/app/skladiste")} />)}
               {haccpBad.map((l) => <AlertRow key={l.id} tone="bad" title={`${state.devices.find((d) => d.id === l.deviceId)?.name ?? "Uređaj"}: ${l.temp.toLocaleString("hr-HR")} °C`} sub={`HACCP · izvan raspona · ${l.time}`} onClick={() => navigate("/app/haccp")} />)}
-              {haccpMissing.length > 0 && <AlertRow tone="warn" title={`Danas nije izmjereno: ${haccpMissing.map((d) => d.name).join(", ")}`} sub="HACCP evidencija" onClick={() => navigate("/app/haccp")} />}
-              {alertCount === 0 && <div className="px-5 py-10 text-center"><div className="font-serif text-[20px] text-ink">Sve je unutar cilja.</div><div className="mt-1 text-[13px] text-stoneink">Nema poskupljenja, niskih zaliha ni HACCP odstupanja.</div></div>}
+              {haccpMissing.length > 0 && <AlertRow tone="warn" title={`Danas još nije izmjereno: ${haccpMissing.map((d) => d.name).join(", ")}`} sub="HACCP evidencija" onClick={() => navigate("/app/haccp")} />}
+              {alertCount === 0 && <div className="px-5 py-10 text-center"><div className="font-serif text-[20px] text-ink">Ništa ne gori.</div><div className="mt-1 text-[13px] text-stoneink">Nema poskupljenja, niskih zaliha ni HACCP odstupanja.</div></div>}
             </div>
           </Card>
           <Card>

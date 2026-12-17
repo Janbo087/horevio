@@ -5,10 +5,10 @@ import { navigate } from "../router";
 import type { WorkspaceKind } from "../lib/types";
 
 const STEPS: { step: TourStep; title: string; text: string; path: string }[] = [
-  { step: 1, title: "Uvezi eRačun i vidi poskupljenje", text: "Fiktivni XML račun mijenja cijene; pogođena jela odmah mijenjaju status.", path: "/app/namirnice" },
-  { step: 2, title: "Simuliraj +15 % na ključnoj namirnici", text: "Food cost i marža svih pogođenih jela, uz prijedlog nove cijene.", path: "/app/normativi" },
-  { step: 3, title: "Trošak doručka za 65 gostiju", text: "Švedski stol, trošak po gostu i usporedba s budžetom.", path: "/app/hotel" },
-  { step: 4, title: "Izvezi zakonski CSV/XML cjenik", text: "Aktualna i bazna cijena, spremno za objavu (NN 132/2026).", path: "/app/jelovnik" },
+  { step: 1, title: "Stigao je eRačun s poskupljenjem", text: "Učitaj primjer računa i gledaj kako pogođena jela mijenjaju food cost i maržu.", path: "/app/namirnice" },
+  { step: 2, title: "Što ako namirnica poskupi 15 %?", text: "Food cost i marža svakog pogođenog jela, i kolika bi trebala biti nova cijena.", path: "/app/normativi" },
+  { step: 3, title: "Doručak za 65 gostiju: jesi li u budžetu?", text: "Švedski stol složen po gostu, trošak po osobi uz budžet.", path: "/app/hotel" },
+  { step: 4, title: "Zakonski cjenik u jednom kliku", text: "CSV i XML s aktualnom i baznom cijenom, za objavu po NN 132/2026.", path: "/app/jelovnik" },
 ];
 
 /** Tekstualni prekidač radnog prostora: Restoran | Hotel | Moji podaci. */
@@ -24,7 +24,7 @@ export function WorkspaceSwitch({ stacked = false }: { compact?: boolean; stacke
       <div className="flex flex-col">
         {opts.map((o) => (
           <button key={o.id} onClick={() => (o.id === "own" ? leaveDemo() : switchWorkspace(o.id))} className={`flex items-center justify-between py-1.5 text-left text-[13px] transition-colors ${state.kind === o.id ? "font-semibold text-ink" : "text-stoneink hover:text-ink"}`}>
-            {o.id === "own" ? "Moji podaci" : `Simulacija · ${o.label.toLowerCase()}`}
+            {o.id === "own" ? "Moji podaci" : `Primjer · ${o.label.toLowerCase()}`}
             {state.kind === o.id && <Check size={14} strokeWidth={1.75} />}
           </button>
         ))}
@@ -83,7 +83,7 @@ function DemoBarInner() {
     setOpen(false);
     if (s.step === 3 && state.kind !== "demo-hotel") {
       switchWorkspace("demo-hotel");
-      toast("Prebačeno na Hotel Vidikovac (fiktivno) za scenarij doručka.");
+      toast("Otvoren je Hotel Vidikovac, doručak je tamo.");
       setTimeout(() => requestTour(3), 60);
     } else requestTour(s.step);
     navigate(s.path);
@@ -96,7 +96,7 @@ function DemoBarInner() {
       <div className="mx-auto flex h-10 items-center justify-between gap-3 px-3 md:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="h-2 w-2 shrink-0 rounded-full bg-ochre" aria-hidden />
-          <span className="sr-only min-[420px]:not-sr-only truncate text-[12.5px] text-stoneink"><span className="font-semibold text-ink">Simulacija</span><span className="hidden sm:inline"> · {name} · fiktivni podaci</span></span>
+          <span className="sr-only min-[420px]:not-sr-only truncate text-[12.5px] text-stoneink"><span className="font-semibold text-ink">Primjer</span><span className="hidden sm:inline"> · {name} · izmišljeni podaci</span></span>
           <WorkspaceSwitch />
         </div>
         {next && (
@@ -114,7 +114,7 @@ function DemoBarInner() {
             <div className="absolute right-0 top-[calc(100%+6px)] w-[min(92vw,380px)] animate-rise overflow-hidden rounded-xl border border-line bg-paper shadow-xl">
               <div className="border-b border-line px-5 py-4">
                 <div className="font-serif text-[20px] leading-tight text-ink">Vođena tura</div>
-                <div className="mt-0.5 text-[13px] text-stoneink">Četiri kratka scenarija na izmišljenim podacima.</div>
+                <div className="mt-0.5 text-[13px] text-stoneink">Četiri situacije iz prave kuhinje, na izmišljenim podacima.</div>
               </div>
               <ol>
                 {STEPS.map((s) => (
@@ -132,10 +132,10 @@ function DemoBarInner() {
               </ol>
               <div className="border-t border-line bg-[#FBFAF7] px-5 py-3">
                 <button
-                  onClick={() => { setOpen(false); leaveDemo(); navigate("/app"); toast("Simulacija očišćena. Ovo su vaši podaci."); }}
+                  onClick={() => { setOpen(false); leaveDemo(); navigate("/app"); toast("Primjer je zatvoren. Ovo je tvoj prostor."); }}
                   className="text-[13px] font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
                 >
-                  Pređi na svoje podatke (očisti simulaciju)
+                  Pređi na svoje podatke
                 </button>
               </div>
             </div>

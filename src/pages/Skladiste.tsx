@@ -159,7 +159,7 @@ export default function Skladiste() {
   const [tab, setTab] = useState<"stanje" | "inventura">("stanje");
   return (
     <>
-      <PageHeader title="Skladište i inventura" subtitle="Zaliha po prodajnom mjestu, minimalne količine i inventura s razlikom u eurima." />
+      <PageHeader title="Skladište i inventura" subtitle="Što imaš na stanju po prodajnom mjestu, što treba naručiti i koliki je manjak u eurima." />
       <Tabs value={tab} onChange={setTab} items={[{ id: "stanje", label: "Stanje zaliha", icon: <Boxes size={16} /> }, { id: "inventura", label: "Inventura", icon: <ClipboardCheck size={16} /> }]} />
       {tab === "stanje" ? <Stanje /> : <Inventura />}
     </>

@@ -42,7 +42,7 @@ export default function Jelovnik() {
     <>
       <PageHeader
         title="Jelovnik, alergeni i cjenik"
-        subtitle="Aktualna i bazna cijena za svaku stavku. CSV i XML cjenik za objavu na webu (Pravilnik, NN 132/2026)."
+        subtitle="Aktualna i bazna cijena za svaku stavku, tablica alergena za goste i cjenik u CSV-u i XML-u za objavu po NN 132/2026."
         actions={<>
           <button className="btn-primary" disabled={!dishes.length} onClick={() => exportCjenik("csv")}><FileSpreadsheet size={16} /> Preuzmi CSV cjenik</button>
           <button className="btn-ghost" disabled={!dishes.length} onClick={() => exportCjenik("xml")}><FileCode2 size={16} /> Preuzmi XML cjenik</button>
@@ -52,7 +52,7 @@ export default function Jelovnik() {
       />
       <Card>
         <SectionTitle icon={<BookOpen size={18} />} title={`Jelovnik · ${outlet === "all" ? "sva prodajna mjesta" : outletLabel(outlet)}`} right={<span className="text-xs text-slate-400">{dishes.length} stavki</span>} />
-        {!dishes.length ? <Empty icon={<BookOpen size={20} />} title="Jelovnik je prazan" text="Stavke se pojavljuju čim dodate normativ." action={<button className="btn-primary" onClick={() => navigate("/app/normativi")}>Dodaj normativ</button>} /> : (
+        {!dishes.length ? <Empty icon={<BookOpen size={20} />} title="Jelovnik je prazan" text="Stavke se pojave čim dodaš normativ." action={<button className="btn-primary" onClick={() => navigate("/app/normativi")}>Dodaj normativ</button>} /> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px]">
               <thead className="bg-slate-50/60"><tr><th className="th">Naziv</th><th className="th">Prodajno mjesto</th><th className="th text-right">Cijena</th><th className="th text-right">Bazna cijena 10. 9. 2026.</th><th className="th text-right">PDV</th><th className="th">Alergeni</th></tr></thead>

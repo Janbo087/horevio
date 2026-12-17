@@ -72,7 +72,7 @@ function Pretplata() {
       toast("Aktivan je besplatni paket.");
       return;
     }
-    if (isDemo) return setMsg("U simulaciji se plaćanje ne pokreće. Pređite na svoje podatke za stvarnu pretplatu.");
+    if (isDemo) return setMsg("U simulaciji se plaćanje ne pokreće. Pređi na svoje podatke da pokreneš pravu pretplatu.");
     if (!billingOn) return setMsg("Online plaćanje još nije uključeno na ovoj instalaciji (STRIPE_SECRET_KEY i cjenovni ID-jevi). Paket je zabilježen lokalno.");
     if (supabaseConfigured && !userEmail) return setAuth(true);
     setBusy(plan);
@@ -129,7 +129,7 @@ function Racun() {
           <div className="flex items-center justify-between"><span className="text-slate-500">Način rada</span><StatusPill ok={supabaseConfigured} okText="Oblak (Supabase)" badText="Lokalno" /></div>
           <div className="flex items-center justify-between"><span className="text-slate-500">Prijavljen</span><span className="font-medium text-ink">{userEmail ?? "–"}</span></div>
           {userEmail ? (
-            <button className="btn-ghost w-full" onClick={async () => { await signOut(); setUserEmail(null); toast("Odjavljeni ste."); }}><LogOut size={16} /> Odjava</button>
+            <button className="btn-ghost w-full" onClick={async () => { await signOut(); setUserEmail(null); toast("Odjava uspješna."); }}><LogOut size={16} /> Odjava</button>
           ) : (
             <button className="btn-primary w-full" onClick={() => setAuth(true)}><LogIn size={16} /> Prijava ili registracija</button>
           )}
@@ -157,7 +157,7 @@ function Podaci() {
       <Card>
         <SectionTitle icon={<Database size={18} />} title="Sigurnosna kopija" />
         <div className="space-y-3 p-5">
-          <p className="text-sm text-slate-500">Bez prijave podaci postoje samo u ovom pregledniku. Kopiju preuzimajte barem jednom tjedno.</p>
+          <p className="text-sm text-slate-500">Bez prijave podaci postoje samo u ovom pregledniku. Kopiju preuzmi barem jednom tjedno.</p>
           <button className="btn-primary w-full" onClick={() => { downloadText(`horevio-kopija-${localTodayIso()}.json`, JSON.stringify(state, null, 2), "application/json"); toast("Sigurnosna kopija preuzeta."); }}><Download size={16} /> Izvoz JSON sigurnosne kopije</button>
           <button className="btn-ghost w-full" onClick={() => fileRef.current?.click()}><Upload size={16} /> Uvoz JSON sigurnosne kopije</button>
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async (e) => {
@@ -184,7 +184,7 @@ function Podaci() {
           {isDemo ? (
             <button className="btn-ghost w-full" onClick={() => { switchWorkspace(state.kind); toast("Simulacija vraćena na početne podatke."); }}><RotateCcw size={16} /> Vrati simulaciju na početak</button>
           ) : (
-            <button className="btn-danger w-full" onClick={() => { if (confirm("Trajno obrisati sve vlastite podatke na ovom uređaju? Preuzmite kopiju prije brisanja.")) { replace(emptyState()); toast("Podaci obrisani."); } }}><Trash2 size={16} /> Obriši vlastite podatke</button>
+            <button className="btn-danger w-full" onClick={() => { if (confirm("Trajno obrisati sve vlastite podatke na ovom uređaju? Prije brisanja preuzmi kopiju.")) { replace(emptyState()); toast("Podaci obrisani."); } }}><Trash2 size={16} /> Obriši vlastite podatke</button>
           )}
         </div>
       </Card>

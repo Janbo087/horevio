@@ -84,7 +84,7 @@ export default function Haccp() {
   const addLog = () => {
     if (!device) return;
     update((s) => ({ ...s, tempLogs: [...s.tempLogs, { id: uid(), date, time: t.time, deviceId, temp: t.temp, note: t.note }] }));
-    toast(liveStatus === "ok" ? "Mjerenje upisano." : "Mjerenje upisano s upozorenjem. Upišite korektivnu radnju u napomenu.");
+    toast(liveStatus === "ok" ? "Mjerenje upisano." : "Mjerenje upisano s upozorenjem. Upiši korektivnu radnju u napomenu.");
     setT({ ...t, note: "" });
   };
   const addDelivery = () => {
@@ -98,7 +98,7 @@ export default function Haccp() {
     <>
       <PageHeader
         title="HACCP evidencije"
-        subtitle="Temperature rashladnih uređaja i kontrola prijema robe. Dnevni list za ispis ili PDF."
+        subtitle="Temperature hladnjaka i prijem robe, s dnevnim listom spremnim za inspekciju."
         actions={<>
           <input type="date" className="input w-auto" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum evidencije" />
           <button className="btn-ghost" onClick={() => setDevOpen(true)}><ThermometerSnowflake size={16} /> Uređaji</button>

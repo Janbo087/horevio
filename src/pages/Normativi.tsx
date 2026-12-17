@@ -47,7 +47,7 @@ function DishModal({ value, onClose }: { value: Dish; onClose: () => void }) {
           <div className="label mb-0">Sastojci po porciji</div>
           <button className="btn-ghost py-1.5" disabled={!state.ingredients.length} onClick={() => setF((d) => ({ ...d, lines: [...d.lines, { ingredientId: state.ingredients[0]?.id ?? "", qty: 0, yieldPct: 100 }] }))}><Plus size={14} /> Dodaj sastojak</button>
         </div>
-        {!state.ingredients.length && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Prvo dodajte namirnice.</div>}
+        {!state.ingredients.length && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Prvo dodaj namirnice.</div>}
         <div className="space-y-2">
           {f.lines.map((l, idx) => {
             const ing = byId.get(l.ingredientId);
@@ -69,11 +69,11 @@ function DishModal({ value, onClose }: { value: Dish; onClose: () => void }) {
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-5 [&>div]:bg-canvas [&>div]:p-4">
-        <div><div className="label !mb-1">Neto cijena</div><div className="num font-serif text-[24px] leading-none">{eur(m.net)}</div></div>
+        <div><div className="label !mb-1">Cijena bez PDV-a</div><div className="num font-serif text-[24px] leading-none">{eur(m.net)}</div></div>
         <div><div className="label !mb-1">Trošak porcije</div><div className="num font-serif text-[24px] leading-none">{eur(m.cost)}</div></div>
         <div><div className="label !mb-1">Food cost</div><div className="num font-serif text-[24px] leading-none">{pct(m.foodCostPct)}</div></div>
-        <div><div className="label !mb-1">Bruto marža</div><div className="num font-serif text-[24px] leading-none">{eur(m.margin)}</div></div>
-        <div className="col-span-2 sm:col-span-1"><div className="mb-1 label !mb-1">Alergeni</div><div className="">{allergens.length ? <AllergenBadges ids={allergens} compact /> : <span className="text-sm text-white/70">nema</span>}</div></div>
+        <div><div className="label !mb-1">Marža po porciji</div><div className="num font-serif text-[24px] leading-none">{eur(m.margin)}</div></div>
+        <div className="col-span-2 sm:col-span-1"><div className="mb-1 label !mb-1">Alergeni</div><div className="">{allergens.length ? <AllergenBadges ids={allergens} compact /> : <span className="text-sm text-muted">nema</span>}</div></div>
       </div>
       {m.cost > 0 && m.foodCostPct > target && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink">
@@ -199,7 +199,7 @@ export default function Normativi() {
 
   return (
     <>
-      <PageHeader title="Normativi i food cost" subtitle="Neto količina po porciji i prinos nakon čišćenja daju stvarni trošak. Alergeni se nasljeđuju iz namirnica." actions={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
+      <PageHeader title="Normativi i food cost" subtitle="Neto količina i prinos nakon čišćenja daju pravi trošak porcije. Alergeni dolaze sami iz namirnica." actions={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
       <Card>
         <div className="border-b border-line p-4">
           <div className="relative">
@@ -208,7 +208,7 @@ export default function Normativi() {
           </div>
         </div>
         {!list.length ? (
-          <Empty icon={<ChefHat size={20} />} title="Nema normativa" text="Dodajte prvo jelo ili piće sa sastojcima." action={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
+          <Empty icon={<ChefHat size={20} />} title="Nema normativa" text="Dodaj prvo jelo ili piće sa sastojcima." action={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
         ) : (
           <div className="divide-y divide-line">
             {list.map(({ d, m, a }) => (

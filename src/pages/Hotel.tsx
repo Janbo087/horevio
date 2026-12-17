@@ -45,7 +45,7 @@ function BreakfastCalc() {
                 </div>
               );
             })}
-            {!b.items.length && <div className="rounded-lg border border-dashed border-line p-4 text-sm text-stoneink">Dodajte stavke švedskog stola.</div>}
+            {!b.items.length && <div className="rounded-lg border border-dashed border-line p-4 text-sm text-stoneink">Dodaj stavke švedskog stola.</div>}
           </div>
         </div>
         <div className="flex flex-col justify-between rounded-xl border border-line bg-canvas p-6 text-ink">
@@ -135,7 +135,7 @@ function Banketi() {
                     <button className="col-span-1 justify-self-end rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" onClick={() => setB({ items: b.items.filter((_, i) => i !== idx) })} aria-label="Ukloni"><Trash2 size={16} /></button>
                   </div>
                 ))}
-                {!b.items.length && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Dodajte jela iz normativa.</div>}
+                {!b.items.length && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Dodaj jela iz normativa.</div>}
               </div>
               <Field label="Napomena za ponudu" className="mt-4"><textarea className="input h-16" value={b.note ?? ""} onChange={(e) => setB({ note: e.target.value })} /></Field>
             </div>
@@ -223,7 +223,7 @@ function WasteLog() {
           </div>
         </div>
         <div className="overflow-hidden rounded-xl border border-line">
-          {!list.length ? <Empty icon={<Trash2 size={20} />} title="Nema unosa" text="Upišite otpad čim nastane. Trošak se računa po trenutnoj nabavnoj cijeni." /> : (
+          {!list.length ? <Empty icon={<Trash2 size={20} />} title="Nema unosa" text="Upiši otpad čim nastane. Trošak se računa po zadnjoj nabavnoj cijeni." /> : (
             <div className="max-h-[520px] divide-y divide-line overflow-y-auto">
               {list.map((w) => (
                 <div key={w.id} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -256,7 +256,7 @@ export default function HotelPage() {
   });
   return (
     <>
-      <PageHeader title="Doručak, banketi i otpad" subtitle="Trošak doručka po gostu, kalkulacija događaja i otpad po prodajnom mjestu." />
+      <PageHeader title="Doručak, banketi i otpad" subtitle="Koliko te košta gost na doručku, koliko zarađuješ na banketu i koliko bacaš." />
       <Tabs value={tab} onChange={setTab} items={[{ id: "dorucak", label: "Doručak", icon: <Coffee size={16} /> }, { id: "banketi", label: "Banketi i grupe", icon: <PartyPopper size={16} /> }, { id: "otpad", label: "Otpad", icon: <Trash2 size={16} /> }]} />
       {tab === "dorucak" && <BreakfastCalc />}
       {tab === "banketi" && <Banketi />}

@@ -367,7 +367,7 @@ export default function Namirnice() {
 
   return (
     <>
-      <PageHeader title="eRačun i namirnice" subtitle="Račun dobavljača postaje nova nabavna cijena, a svi normativi se odmah preračunavaju." actions={<button className="btn-primary" onClick={() => setEdit(null)}><Plus size={16} /> Nova namirnica</button>} />
+      <PageHeader title="eRačun i namirnice" subtitle="Učitaj račun dobavljača i nove cijene odmah sjednu u sve normative." actions={<button className="btn-primary" onClick={() => setEdit(null)}><Plus size={16} /> Nova namirnica</button>} />
       <InvoiceImport />
 
       <Card className="mt-6">
@@ -383,7 +383,7 @@ export default function Namirnice() {
           </select>
         </div>
         {list.length === 0 ? (
-          <Empty icon={<Receipt size={20} />} title="Nema namirnica" text="Dodajte namirnicu ručno ili učitajte eRačun." action={<button className="btn-primary" onClick={() => setEdit(null)}><Plus size={16} /> Nova namirnica</button>} />
+          <Empty icon={<Receipt size={20} />} title="Nema namirnica" text="Dodaj namirnicu ručno ili učitaj eRačun." action={<button className="btn-primary" onClick={() => setEdit(null)}><Plus size={16} /> Nova namirnica</button>} />
         ) : (
           <>
             <div className="hidden overflow-x-auto md:block">
