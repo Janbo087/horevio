@@ -155,7 +155,7 @@ export default function Landing() {
       <section className={`${wrap} grid gap-14 pb-20 pt-14 md:pb-28 md:pt-24 lg:grid-cols-12 lg:gap-10`}>
         <div className="lg:col-span-7 lg:pr-6">
           <h1 className="display animate-rise text-[50px] leading-[0.98] md:text-[72px] xl:text-[76px]">
-            Vidi poskupljenje prije nego ti <em className="italic text-forest">pojede maržu.</em>
+            Vidi poskupljenje prije nego ti <em className="whitespace-nowrap italic text-forest">pojede maržu.</em>
           </h1>
           <p className="mt-7 max-w-[34rem] text-[17px] leading-relaxed text-stoneink md:text-[18px]">
             Dobavljač digne cijenu bez najave, a ti to primijetiš tek kad na kraju mjeseca fali novca. Učitaj eRačun i odmah vidiš koja su jela pogođena i koliko ti po porciji ostaje.
