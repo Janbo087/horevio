@@ -85,8 +85,8 @@ Stripe ne naplaćuje mjesečnu članarinu, nego proviziju po uspješnoj transakc
 
 ## Objava na GitHub Pages (javni repo)
 
-Workflow \`.github/workflows/deploy-pages.yml\` gradi aplikaciju s \`VITE_BASE_PATH=/horevio/\`, kopira \`index.html\` u \`404.html\` (osvježavanje dubokih ruta) i objavljuje \`dist/\`.
-Ista aplikacija radi pod \`/\` (Cloudflare Pages, s funkcijama za OCR i Stripe) i pod \`/horevio/\` (GitHub Pages, samo statički dio: simulacije i lokalni način rada).
+Workflow `.github/workflows/deploy-pages.yml` gradi aplikaciju s `VITE_BASE_PATH=/horevio/`, kopira `index.html` u `404.html` (osvježavanje dubokih ruta) i objavljuje `dist/`.
+Ista aplikacija radi pod `/` (Cloudflare Pages, s funkcijama za OCR i Stripe) i pod `/horevio/` (GitHub Pages, samo statički dio: simulacije i lokalni način rada).
 
 ## Prije javnog pokretanja
 
