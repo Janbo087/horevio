@@ -58,7 +58,7 @@ export default function Jelovnik() {
               <thead className="bg-slate-50/60"><tr><th className="th">Naziv</th><th className="th">Prodajno mjesto</th><th className="th text-right">Cijena</th><th className="th text-right">Bazna cijena 10. 9. 2026.</th><th className="th text-right">PDV</th><th className="th">Alergeni</th></tr></thead>
               <tbody className="divide-y divide-line">
                 {dishes.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#FBFAF7]/60">
+                  <tr key={d.id} className="hover:bg-tint/60">
                     <td className="td"><div className="font-medium text-ink">{d.name}</div><div className="text-xs text-slate-400">{d.category || "–"}</div></td>
                     <td className="td text-slate-600">{outletLabel(d.outlet)}</td>
                     <td className="td text-right font-semibold tabular-nums">{eur(d.price)}</td>
@@ -95,7 +95,7 @@ export default function Jelovnik() {
 
       {preview && (
         <Modal open wide onClose={() => setPreview(null)} title="Zakonski cjenik je spreman" footer={<><button className="btn-ghost" onClick={() => { downloadText(preview.xmlName, preview.xml, "application/xml;charset=utf-8"); toast("XML cjenik preuzet."); }}><FileCode2 size={16} /> Preuzmi XML</button><button className="btn-primary" onClick={() => { downloadText(preview.csvName, "\uFEFF" + preview.csv, "text/csv;charset=utf-8"); toast("CSV cjenik preuzet."); }}><FileSpreadsheet size={16} /> Preuzmi CSV</button></>}>
-          <div className="mb-4 flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#246A47]"><Check size={18} className="mt-0.5 shrink-0" /><div>Datoteke za objavu na webu. Naziv: <span className="break-all font-mono text-xs">{preview.csvName}</span></div></div>
+          <div className="mb-4 flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink border-l-2 border-l-positive"><Check size={18} className="mt-0.5 shrink-0" /><div>Datoteke za objavu na webu. Naziv: <span className="break-all font-mono text-xs">{preview.csvName}</span></div></div>
           <div className="grid gap-4 lg:grid-cols-2">
             <div><div className="label">CSV (UTF-8, ;)</div><pre className="max-h-72 overflow-auto rounded-xl bg-ink p-3 text-[11px] leading-relaxed text-emerald-200">{preview.csv}</pre></div>
             <div><div className="label">XML</div><pre className="max-h-72 overflow-auto rounded-xl bg-ink p-3 text-[11px] leading-relaxed text-sky-200">{preview.xml}</pre></div>

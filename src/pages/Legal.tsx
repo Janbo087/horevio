@@ -76,7 +76,7 @@ export default function Legal({ kind }: { kind: "uvjeti" | "privatnost" }) {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-12 leading-relaxed text-slate-700">
-        {!legalComplete && <div className="mb-6 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#A16207]">Podaci o pružatelju usluge upisuju se prije javnog lansiranja.</div>}
+        {!legalComplete && <div className="mb-6 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink border-l-2 border-l-ochre">Podaci o pružatelju usluge upisuju se prije javnog lansiranja.</div>}
         {kind === "uvjeti" ? <Uvjeti /> : <Privatnost />}
         <div className="mt-10 flex gap-4 text-sm"><button className="font-medium text-teal-deep hover:underline" onClick={() => navigate(kind === "uvjeti" ? "/privatnost" : "/uvjeti")}>{kind === "uvjeti" ? "Politika privatnosti" : "Uvjeti korištenja"} →</button></div>
       </main>

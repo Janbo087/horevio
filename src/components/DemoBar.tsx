@@ -104,6 +104,8 @@ function DemoBarInner() {
             <span className="font-mono text-[11px] text-muted">0{next.step}</span> {next.title} <ArrowRight size={13} strokeWidth={1.75} />
           </button>
         )}
+        <div className="flex shrink-0 items-center gap-1">
+        <button onClick={() => navigate("/prijava")} className="hidden rounded-md px-2 py-1 text-[12.5px] font-semibold text-stoneink hover:bg-paper hover:text-ink md:inline-flex">Prijava</button>
         <div className="relative shrink-0" ref={pop}>
           <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12.5px] font-semibold text-ink hover:bg-paper">
             <span className="hidden sm:inline">Vođena tura</span><span className="sm:hidden">Tura</span>
@@ -119,7 +121,7 @@ function DemoBarInner() {
               <ol>
                 {STEPS.map((s) => (
                   <li key={s.step} className="border-b border-line last:border-b-0">
-                    <button onClick={() => run(s)} className="group flex w-full items-start gap-4 px-5 py-3.5 text-left hover:bg-[#FBFAF7]">
+                    <button onClick={() => run(s)} className="group flex w-full items-start gap-4 px-5 py-3.5 text-left hover:bg-tint">
                       <span className={`mt-0.5 font-mono text-[11px] ${done.includes(s.step) ? "text-positive" : "text-muted"}`}>{done.includes(s.step) ? <Check size={14} strokeWidth={2} /> : `0${s.step}`}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-semibold leading-snug text-ink">{s.title}</span>
@@ -130,16 +132,18 @@ function DemoBarInner() {
                   </li>
                 ))}
               </ol>
-              <div className="border-t border-line bg-[#FBFAF7] px-5 py-3">
+              <div className="flex items-center justify-between gap-4 border-t border-line bg-tint px-5 py-3">
                 <button
                   onClick={() => { setOpen(false); leaveDemo(); navigate("/app"); toast("Primjer je zatvoren. Ovo je tvoj prostor."); }}
                   className="text-[13px] font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
                 >
                   Pređi na svoje podatke
                 </button>
+                <button onClick={() => { setOpen(false); navigate("/prijava"); }} className="text-[13px] font-semibold text-stoneink hover:text-ink">Prijava</button>
               </div>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,7 @@
 import { Building2, Check, CloudUpload, CreditCard, Database, Download, LogIn, LogOut, RotateCcw, Trash2, Upload, User } from "lucide-react";
-import { withBase } from "../router";
+import { navigate, withBase } from "../router";
+import { useTheme, type ThemePref } from "../lib/theme";
+import { canEnableOutlet, planLimits, planShort } from "../lib/plans";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import type { BillingInterval, PlanId } from "../lib/types";
@@ -12,13 +14,30 @@ import { supabaseConfigured } from "../services/config";
 import { signOut } from "../services/auth";
 import { mySubscription, pushSnapshot } from "../services/sync";
 import { AuthModal } from "../components/AuthModal";
-import { Card, Field, NumInput, PageHeader, SectionTitle, StatusPill, Tabs } from "../components/ui";
+import { Card, Field, NumInput, PageHeader, SectionTitle, Segmented, StatusPill, Tabs } from "../components/ui";
 
-type Tab = "objekt" | "pretplata" | "racun" | "podaci";
+type Tab = "objekt" | "pretplata" | "racun" | "izgled" | "podaci";
+
+function Izgled() {
+  const { pref, resolved, set } = useTheme();
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card>
+        <SectionTitle title="Tema" />
+        <div className="space-y-4 p-5">
+          <Segmented value={pref} onChange={(v: ThemePref) => set(v)} items={[{ id: "light", label: "Svijetli" }, { id: "dark", label: "Tamni" }, { id: "system", label: "Sustav" }]} />
+          <p className="text-sm text-stoneink">{pref === "system" ? `Prati postavku uređaja. Trenutno: ${resolved === "dark" ? "tamna" : "svijetla"}.` : pref === "dark" ? "Topla tamna tema za večernju smjenu i slabije osvijetljene kuhinje." : "Svijetla tema, papir i tinta."} Ispis normativa, jelovnika i ponuda uvijek je na svijetlom papiru.</p>
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 function Objekt() {
-  const { state, update } = useStore();
+  const { state, update, isDemo, toast } = useStore();
+  
   const s = state.settings;
+  const limit = planLimits(s.plan).outlets;
   const setS = (patch: Partial<typeof s>) => update((st) => ({ ...st, settings: { ...st.settings, ...patch } }));
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -39,15 +58,16 @@ function Objekt() {
         <div className="space-y-2 p-5">
           {s.outlets.map((o, idx) => (
             <div key={o.id} className="flex items-center gap-3 rounded-xl border border-line p-2.5">
-              <input type="checkbox" className="h-4 w-4 accent-[#0B3B3C]" checked={o.enabled} aria-label={`Uključi ${o.label}`}
+              <input type="checkbox" className="h-4 w-4 accent-forest" checked={o.enabled} aria-label={`Uključi ${o.label}`}
                 onChange={(e) => {
+                  if (e.target.checked && !isDemo && !canEnableOutlet(s.plan, s.outlets.filter((x) => x.enabled).length)) { toast(`Paket ${PLANS.find((p) => p.id === s.plan)?.name} dopušta ${limit} ${limit === 1 ? "prodajno mjesto" : "prodajna mjesta"}. Paket mijenjaš u Pretplati.`); return; }
                   const outlets = s.outlets.map((x, i) => (i === idx ? { ...x, enabled: e.target.checked } : x));
                   if (outlets.some((x) => x.enabled)) setS({ outlets });
                 }} />
               <input className="input py-1.5" value={o.label} onChange={(e) => setS({ outlets: s.outlets.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)) })} aria-label="Naziv prodajnog mjesta" />
             </div>
           ))}
-          <p className="pt-1 text-xs text-slate-500">Paket Hotel uključuje do 4 prodajna mjesta. Barem jedno mora ostati uključeno.</p>
+          <p className="pt-1 text-xs text-slate-500">{isDemo ? "Paket Hotel uključuje do 4 prodajna mjesta." : `Tvoj paket (${PLANS.find((p) => p.id === s.plan)?.name}) dopušta ${limit} ${limit === 1 ? "prodajno mjesto" : "prodajna mjesta"}.`} Barem jedno mora ostati uključeno.</p>
         </div>
       </Card>
     </div>
@@ -55,7 +75,7 @@ function Objekt() {
 }
 
 function Pretplata() {
-  const { state, update, isDemo, userEmail, toast } = useStore();
+  const { state, update, isDemo, userEmail, toast, testSession } = useStore();
   const [interval, setBillingInterval] = useState<BillingInterval>(state.settings.billing);
   const [billingOn, setBillingOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<PlanId | null>(null);
@@ -67,6 +87,11 @@ function Pretplata() {
 
   const choose = async (plan: PlanId) => {
     setMsg(null);
+    if (testSession && !isDemo) {
+      update((s) => ({ ...s, settings: { ...s.settings, plan, billing: interval } }));
+      toast(`Testni paket: ${planShort(plan)}`);
+      return;
+    }
     if (plan === "free") {
       update((s) => ({ ...s, settings: { ...s.settings, plan: "free", billing: interval } }));
       toast("Aktivan je besplatni paket.");
@@ -86,6 +111,7 @@ function Pretplata() {
 
   return (
     <>
+      {testSession && !isDemo && <div className="mb-5 rounded-lg border border-line border-l-2 border-l-ochre bg-paper px-4 py-3 text-sm text-ink" data-test-plan-note><b>Testni način.</b> Paket mijenjaš jednim klikom, bez plaćanja. Ograničenja paketa (prodajna mjesta, broj normativa, čitanje fotografije) odmah vrijede.</div>}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-slate-600">Trenutni paket: <b className="text-ink">{PLANS.find((p) => p.id === state.settings.plan)?.name}</b>{sub && <> · u oblaku: <b>{sub.plan}</b> ({sub.status})</>}</div>
         <div className="inline-flex rounded-lg border border-line bg-paper p-0.5">
@@ -102,7 +128,7 @@ function Pretplata() {
               <div className="mt-1 text-xs text-slate-500">{p.tagline}</div>
               <div className="mt-4 flex items-baseline gap-1"><span className="num font-serif text-[40px] leading-none tracking-[-0.02em] text-ink">{eur(price).replace(",00", "")}</span><span className="text-sm text-slate-500">{p.id === "free" ? "zauvijek" : interval === "monthly" ? "/ mj." : "/ god."}</span></div>
               <ul className="mt-5 flex-1 border-t border-line text-sm text-ink">{p.features.map((f) => <li key={f} className="flex gap-2.5 border-b border-line py-2.5"><Check size={15} strokeWidth={1.6} className="mt-0.5 shrink-0 text-forest" />{f}</li>)}</ul>
-              <button className={`mt-5 w-full ${active ? "btn-ghost" : "btn-primary"}`} disabled={busy !== null} onClick={() => choose(p.id)}>{busy === p.id ? "Preusmjeravam…" : active ? "Trenutni paket" : p.id === "free" ? "Prebaci na besplatno" : "Odaberi i plati"}</button>
+              <button className={`mt-5 w-full ${active ? "btn-ghost" : "btn-primary"}`} disabled={busy !== null} onClick={() => choose(p.id)}>{busy === p.id ? "Preusmjeravam…" : active ? "Trenutni paket" : testSession && !isDemo ? "Uključi (test)" : p.id === "free" ? "Prebaci na besplatno" : "Odaberi i plati"}</button>
             </div>
           );
         })}
@@ -111,14 +137,14 @@ function Pretplata() {
         <CreditCard size={14} /> Plaćanje karticom preko Stripea:
         {billingOn === null ? "provjera…" : <StatusPill ok={billingOn} okText="uključeno" badText="nije uključeno" />}
       </div>
-      {msg && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#A16207]">{msg}</div>}
+      {msg && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink border-l-2 border-l-ochre">{msg}</div>}
       {auth && <AuthModal initial="signup" onClose={() => setAuth(false)} />}
     </>
   );
 }
 
 function Racun() {
-  const { state, userEmail, setUserEmail, lastSync, syncError, toast } = useStore();
+  const { state, userEmail, setUserEmail, lastSync, syncError, toast, testSession, logoutTest } = useStore();
   const [auth, setAuth] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
@@ -128,10 +154,18 @@ function Racun() {
         <div className="space-y-4 p-5 text-sm">
           <div className="flex items-center justify-between"><span className="text-slate-500">Način rada</span><StatusPill ok={supabaseConfigured} okText="Oblak (Supabase)" badText="Lokalno" /></div>
           <div className="flex items-center justify-between"><span className="text-slate-500">Prijavljen</span><span className="font-medium text-ink">{userEmail ?? "–"}</span></div>
-          {userEmail ? (
+          {testSession ? (
+            <>
+              <div className="flex items-center justify-between"><span className="text-slate-500">Pristup</span><span className="font-medium text-ink">Interni testni · {PLANS.find((p) => p.id === testSession.plan)?.name}</span></div>
+              <button className="btn-ghost w-full" onClick={() => { logoutTest(); toast("Odjavljen iz testnog pristupa."); navigate("/prijava"); }}><LogOut size={16} /> Odjava</button>
+            </>
+          ) : userEmail ? (
             <button className="btn-ghost w-full" onClick={async () => { await signOut(); setUserEmail(null); toast("Odjava uspješna."); }}><LogOut size={16} /> Odjava</button>
           ) : (
-            <button className="btn-primary w-full" onClick={() => setAuth(true)}><LogIn size={16} /> Prijava ili registracija</button>
+            <>
+              <button className="btn-primary w-full" onClick={() => navigate("/prijava")}><LogIn size={16} /> Interna testna prijava</button>
+              <button className="btn-ghost w-full" onClick={() => setAuth(true)}>Prijava ili registracija (oblak)</button>
+            </>
           )}
         </div>
       </Card>
@@ -140,7 +174,7 @@ function Racun() {
         <div className="space-y-4 p-5 text-sm">
           <p className="text-slate-600">Kad ste prijavljeni, vlastiti podaci se automatski spremaju u oblak nekoliko sekundi nakon svake promjene. Simulacija se nikad ne sinkronizira.</p>
           <div className="flex items-center justify-between"><span className="text-slate-500">Zadnja sinkronizacija</span><span className="font-medium">{lastSync ? new Date(lastSync).toLocaleString("hr-HR") : "–"}</span></div>
-          {syncError && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-terra [border-left:2px_solid_#9F2D25]">{syncError}</div>}
+          {syncError && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-terra border-l-2 border-l-terra">{syncError}</div>}
           <button className="btn-ghost w-full" disabled={!userEmail || state.kind !== "own" || busy} onClick={async () => { setBusy(true); try { await pushSnapshot(state); toast("Spremljeno u oblak."); } catch (e) { toast((e as Error).message); } finally { setBusy(false); } }}><CloudUpload size={16} /> Spremi sada</button>
         </div>
       </Card>
@@ -214,10 +248,11 @@ export default function Postavke() {
   return (
     <>
       <PageHeader title="Postavke i pretplata" subtitle="Podaci objekta, prodajna mjesta, paket, korisnički račun i sigurnosna kopija." />
-      <Tabs value={tab} onChange={setTab} items={[{ id: "objekt", label: "Objekt" }, { id: "pretplata", label: "Pretplata" }, { id: "racun", label: "Račun i oblak" }, { id: "podaci", label: "Podaci" }]} />
+      <Tabs value={tab} onChange={setTab} items={[{ id: "objekt", label: "Objekt" }, { id: "pretplata", label: "Pretplata" }, { id: "racun", label: "Račun i oblak" }, { id: "izgled", label: "Izgled" }, { id: "podaci", label: "Podaci" }]} />
       {tab === "objekt" && <Objekt />}
       {tab === "pretplata" && <Pretplata />}
       {tab === "racun" && <Racun />}
+      {tab === "izgled" && <Izgled />}
       {tab === "podaci" && <Podaci />}
     </>
   );

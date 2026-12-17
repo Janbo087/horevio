@@ -44,7 +44,7 @@ export function FcBadge({ value }: { value: number }) {
     </span>
   );
 }
-export const fcBarColor = (v: number) => ({ ok: "bg-[#4E7F60]", warn: "bg-[#BE9246]", bad: "bg-[#A84B42]" })[fcStatus(v)];
+export const fcBarColor = (v: number) => ({ ok: "bg-bar-ok", warn: "bg-bar-warn", bad: "bg-bar-bad" })[fcStatus(v)];
 
 export function AllergenBadges({ ids, compact = false }: { ids: AllergenId[]; compact?: boolean }) {
   if (!ids.length) return <span className="text-xs text-muted">–</span>;
@@ -73,7 +73,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#161513]/30 md:items-center md:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center md:p-6" onClick={onClose}>
       <div
         className={`flex max-h-[92vh] w-full animate-rise flex-col rounded-t-xl border border-line bg-paper shadow-2xl md:rounded-xl ${wide ? "md:max-w-4xl" : "md:max-w-xl"}`}
         onClick={(e) => e.stopPropagation()}
@@ -88,7 +88,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-line bg-[#FBFAF7] px-6 py-4">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-line bg-tint px-6 py-4">{footer}</div>}
       </div>
     </div>
   );
@@ -187,7 +187,7 @@ export function Sparkline({ values, width = 84, height = 26, className = "" }: {
   const pts = values.map((v, i) => [(i / (values.length - 1)) * (width - 4) + 2, height - 3 - ((v - min) / span) * (height - 6)]);
   const up = values[values.length - 1] > values[values.length - 2];
   const down = values[values.length - 1] < values[values.length - 2];
-  const color = up ? "#9F2D25" : down ? "#246A47" : "#8C867B";
+  const color = up ? "rgb(var(--c-terra))" : down ? "rgb(var(--c-positive))" : "rgb(var(--c-muted))";
   const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const last = pts[pts.length - 1];
   return (
@@ -208,16 +208,16 @@ export function PriceChart({ points, unit }: { points: { date: string; price: nu
   const d = points.map((p, i) => (i ? "L" : "M") + x(i) + " " + y(p.price)).join(" ");
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Povijest cijena">
-      {[0, 0.5, 1].map((t) => <line key={t} x1={P} x2={W - P} y1={P + t * (H - P * 2)} y2={P + t * (H - P * 2)} stroke="#E6E1D6" />)}
-      <path d={d} fill="none" stroke="#1B4332" strokeWidth={1.5} strokeLinejoin="round" />
+      {[0, 0.5, 1].map((t) => <line key={t} x1={P} x2={W - P} y1={P + t * (H - P * 2)} y2={P + t * (H - P * 2)} stroke="rgb(var(--c-line))" />)}
+      <path d={d} fill="none" stroke="rgb(var(--c-forest))" strokeWidth={1.5} strokeLinejoin="round" />
       {points.map((p, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(p.price)} r={3} fill="#fff" stroke="#1B4332" strokeWidth={1.5} />
-          <text x={x(i)} y={y(p.price) - 10} textAnchor="middle" fontSize="11" fill="#161513" fontWeight="600" style={{ fontVariantNumeric: "tabular-nums" }}>{p.price.toFixed(2).replace(".", ",")}</text>
-          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="#8C867B">{p.date.slice(8, 10)}.{p.date.slice(5, 7)}.</text>
+          <circle cx={x(i)} cy={y(p.price)} r={3} fill="rgb(var(--c-white))" stroke="rgb(var(--c-forest))" strokeWidth={1.5} />
+          <text x={x(i)} y={y(p.price) - 10} textAnchor="middle" fontSize="11" fill="rgb(var(--c-ink))" fontWeight="600" style={{ fontVariantNumeric: "tabular-nums" }}>{p.price.toFixed(2).replace(".", ",")}</text>
+          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="rgb(var(--c-muted))">{p.date.slice(8, 10)}.{p.date.slice(5, 7)}.</text>
         </g>
       ))}
-      <text x={P} y={14} fontSize="10" fill="#8C867B">€ / {unit}</text>
+      <text x={P} y={14} fontSize="10" fill="rgb(var(--c-muted))">€ / {unit}</text>
     </svg>
   );
 }

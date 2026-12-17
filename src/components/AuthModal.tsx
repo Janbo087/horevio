@@ -69,10 +69,10 @@ export function AuthModal({ onClose, initial = "login" }: { onClose: () => void;
         <Field label="E-mail"><input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label="Lozinka (najmanje 8 znakova)"><input className="input" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} /></Field>
         {mode === "signup" && (
-          <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" className="mt-1 accent-[#0B3B3C]" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>Prihvaćam <a href={withBase("/uvjeti")} target="_blank" className="font-medium text-teal-deep underline">Uvjete korištenja</a> i <a href={withBase("/privatnost")} target="_blank" className="font-medium text-teal-deep underline">Politiku privatnosti</a>.</span></label>
+          <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" className="mt-1 accent-forest" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>Prihvaćam <a href={withBase("/uvjeti")} target="_blank" className="font-medium text-teal-deep underline">Uvjete korištenja</a> i <a href={withBase("/privatnost")} target="_blank" className="font-medium text-teal-deep underline">Politiku privatnosti</a>.</span></label>
         )}
-        {error && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-terra [border-left:2px_solid_#9F2D25]" role="alert">{error}</div>}
-        {info && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-positive [border-left:2px_solid_#246A47]">{info}</div>}
+        {error && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-terra border-l-2 border-l-terra" role="alert">{error}</div>}
+        {info && <div className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-positive border-l-2 border-l-positive">{info}</div>}
       </div>
     </Modal>
   );

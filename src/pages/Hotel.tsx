@@ -53,7 +53,7 @@ function BreakfastCalc() {
             <div className="label">Po gostu</div>
             <div className="num mt-1 font-serif text-[54px] leading-none tracking-[-0.03em]">{eur(t.perGuest)}</div>
             <div className={`mt-3 inline-flex items-center gap-2 text-[13px] font-semibold ${t.overBudget ? "text-terra" : "text-positive"}`}><span className={`h-1.5 w-1.5 rounded-full ${t.overBudget ? "bg-terra" : "bg-positive"}`} />{t.overBudget ? `${eur(t.diff)} iznad budžeta` : `${eur(-t.diff)} ispod budžeta`}</div>
-            <div className="mt-5 h-1 bg-sand"><div className={`h-full transition-all duration-700 ${t.overBudget ? "bg-[#A84B42]" : "bg-[#4E7F60]"}`} style={{ width: `${Math.min(100, usage)}%` }} /></div>
+            <div className="mt-5 h-1 bg-sand"><div className={`h-full transition-all duration-700 ${t.overBudget ? "bg-bar-bad" : "bg-bar-ok"}`} style={{ width: `${Math.min(100, usage)}%` }} /></div>
             <div className="num mt-1.5 text-[12px] text-muted">{Math.round(usage)} % budžeta od {eur(b.budgetPerGuest)}</div>
             {top.length > 0 && (
               <div className="mt-5 space-y-1.5 text-sm">
@@ -97,7 +97,7 @@ function Banketi() {
           {state.banquets.map((x) => {
             const qq = banquetQuote(x, state.dishes, prices, target);
             return (
-              <button key={x.id} onClick={() => setSelId(x.id)} className={`flex w-full items-center justify-between gap-3 px-5 py-3 text-left ${x.id === selId ? "bg-sand" : "hover:bg-[#FBFAF7]"}`}>
+              <button key={x.id} onClick={() => setSelId(x.id)} className={`flex w-full items-center justify-between gap-3 px-5 py-3 text-left ${x.id === selId ? "bg-sand" : "hover:bg-tint"}`}>
                 <div className="min-w-0"><div className="truncate text-sm font-medium text-ink">{x.name}</div><div className="text-xs text-slate-400">{hrDate(x.date)} · {x.guests} osoba</div></div>
                 <span className={`text-xs font-semibold tabular-nums ${qq.margin >= 0 ? "text-emerald-700" : "text-rose-600"}`}>{eur(qq.margin)}</span>
               </button>
@@ -214,7 +214,7 @@ function WasteLog() {
             {perOutlet.map(({ o, sum }) => (
               <div key={o.id}>
                 <div className="flex justify-between text-sm"><span className="text-slate-600">{o.label}</span><span className="font-semibold tabular-nums">{eur(sum)}</span></div>
-                <div className="mt-1.5 h-1 bg-sand"><div className="h-full bg-[#BE9246]" style={{ width: `${(sum / maxSum) * 100}%` }} /></div>
+                <div className="mt-1.5 h-1 bg-sand"><div className="h-full bg-bar-warn" style={{ width: `${(sum / maxSum) * 100}%` }} /></div>
               </div>
             ))}
           </div>

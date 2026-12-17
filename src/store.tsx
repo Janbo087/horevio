@@ -7,6 +7,7 @@ import { hotelDemo } from "./demo/hotel";
 import { priceMap, type PriceMap } from "./lib/calc";
 import { currentUser, getSupabase } from "./services/auth";
 import { pushSnapshot } from "./services/sync";
+import { endSession, readSession, startSession, updateSessionPlan, type TestProfile, type TestSeed, type TestSession } from "./services/testAuth";
 
 export type TourStep = 1 | 2 | 3 | 4;
 export interface TourRequest { step: TourStep; nonce: number }
@@ -32,6 +33,9 @@ interface Ctx {
   setUserEmail: (e: string | null) => void;
   lastSync: string | null;
   syncError: string | null;
+  testSession: TestSession | null;
+  loginTest: (p: TestProfile, seed: TestSeed) => void;
+  logoutTest: () => void;
 }
 
 const StoreCtx = createContext<Ctx | null>(null);
@@ -50,7 +54,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [outlet, setOutlet] = useState<Outlet | "all">("all");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [tour, setTour] = useState<TourRequest | null>(null);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [testSession, setTestSession] = useState<TestSession | null>(() => readSession());
+  const [userEmail, setUserEmail] = useState<string | null>(() => readSession()?.email ?? null);
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const syncTimer = useRef<number | undefined>(undefined);
@@ -62,7 +67,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Automatska sinkronizacija vlastitih podataka u oblak kad je korisnik prijavljen.
   useEffect(() => {
-    if (state.kind !== "own" || !userEmail) return;
+    if (state.kind !== "own" || !userEmail || testSession) return;
     clearTimeout(syncTimer.current);
     syncTimer.current = window.setTimeout(() => {
       pushSnapshot(state)
@@ -73,10 +78,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         .catch((e: Error) => setSyncError(e.message));
     }, 2500);
     return () => clearTimeout(syncTimer.current);
-  }, [state, userEmail]);
+  }, [state, userEmail, testSession]);
+
+  // Paket u testnoj sesiji prati paket u podacima profila.
+  useEffect(() => {
+    if (!testSession || state.kind !== "own" || testSession.plan === state.settings.plan) return;
+    const next = updateSessionPlan(state.settings.plan);
+    if (next) setTestSession(next);
+  }, [state.kind, state.settings.plan, testSession]);
 
   useEffect(() => {
-    if (!getSupabase()) return;
+    if (!getSupabase() || readSession()) return;
     currentUser().then((u) => setUserEmail(u?.email ?? null)).catch(() => {});
   }, []);
 
@@ -107,6 +119,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setTour(null);
   }, []);
 
+  const loginTest = useCallback((p: TestProfile, seed: TestSeed) => {
+    const session = startSession(p);
+    dataStore.clear("demo-restoran");
+    let s = dataStore.load("own");
+    if (!s) {
+      const base = seed === "primjer" && p.dataset ? freshWorkspace(p.dataset) : emptyState();
+      s = { ...base, kind: "own", settings: { ...base.settings, plan: p.plan, businessName: base.settings.businessName || p.name } };
+    }
+    dataStore.save(s);
+    dataStore.setActive("own");
+    setTestSession({ ...session, plan: s.settings.plan });
+    setUserEmail(p.email);
+    setState(s);
+    setOutlet("all");
+    setTour(null);
+  }, []);
+  const logoutTest = useCallback(() => {
+    endSession();
+    setTestSession(null);
+    setUserEmail(null);
+    dataStore.setActive("own");
+    setState(dataStore.load("own") ?? emptyState());
+    setOutlet("all");
+    setTour(null);
+  }, []);
+
   const value = useMemo<Ctx>(
     () => ({
       state,
@@ -129,8 +167,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setUserEmail,
       lastSync,
       syncError,
+      testSession,
+      loginTest,
+      logoutTest,
     }),
-    [state, update, prices, outlet, outlets, switchWorkspace, leaveDemo, tour, toastMsg, userEmail, lastSync, syncError],
+    [state, update, prices, outlet, outlets, switchWorkspace, leaveDemo, tour, toastMsg, userEmail, lastSync, syncError, testSession, loginTest, logoutTest],
   );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }

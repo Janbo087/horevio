@@ -38,6 +38,14 @@ export async function signUp(email: string, password: string, businessName: stri
   return { user: data.user, needsConfirmation: !data.session };
 }
 
+/** Prijava poveznicom poslanom e-mailom (Supabase magic link). */
+export async function magicLink(email: string) {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Prijava e-mailom još nije povezana na ovoj instalaciji.");
+  const { error } = await (await sb).auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + withBase("/app") } });
+  if (error) throw new Error(translate(error.message));
+}
+
 export async function signOut() {
   const sb = getSupabase();
   if (sb) await (await sb).auth.signOut();

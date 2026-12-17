@@ -8,6 +8,8 @@ import { eur, hrDate, localTodayIso, pct, qty, signedPct, uid } from "../lib/for
 import { InvoiceParseError, matchIngredient, parseUblInvoice, type ParsedInvoice } from "../lib/ubl";
 import { applyInvoice, type ImpactRow, type LineMapping } from "../lib/applyInvoice";
 import { ocrStatus, readInvoicePhoto } from "../services/ocr";
+import { testOcrInvoice } from "../lib/testOcr";
+import { planLimits } from "../lib/plans";
 import { restoranInvoiceXml } from "../demo/restoran";
 import { hotelInvoiceXml } from "../demo/hotel";
 import { SUP } from "../demo/catalog";
@@ -116,7 +118,7 @@ function SimulatedScan({ onResult }: { onResult: (inv: ParsedInvoice) => void })
   }, [phase, onResult]);
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <div className="relative mx-auto w-full max-w-xs overflow-hidden rounded-xl bg-[#fdfcf8] p-5 font-mono text-[11px] text-slate-700 border border-line shadow-lg" style={{ transform: "rotate(-1.2deg)" }}>
+      <div className="relative mx-auto w-full max-w-xs overflow-hidden rounded-xl bg-paper p-5 font-mono text-[11px] text-slate-700 border border-line shadow-lg" style={{ transform: "rotate(-1.2deg)" }}>
         <div className="text-center font-bold">{SUP.trznica.toUpperCase()}</div>
         <div className="text-center text-slate-500">fiktivni račun · simulacija</div>
         <div className="my-2 border-t border-dashed border-slate-300" />
@@ -145,7 +147,8 @@ function InvoiceImport() {
   const { state, isDemo } = useStore();
   const [xml, setXml] = useState("");
   const [showPaste, setShowPaste] = useState(false);
-  const [inv, setInv] = useState<{ p: ParsedInvoice; source: "xml" | "foto" } | null>(null);
+  const [inv, setInv] = useState<{ p: ParsedInvoice; source: "xml" | "foto"; test?: boolean } | null>(null);
+  const ocrAllowed = isDemo || planLimits(state.settings.plan).photoOcr;
   const [impact, setImpact] = useState<ImpactRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -177,7 +180,9 @@ function InvoiceImport() {
     setImpact(null);
     setBusy(true);
     try {
-      setInv({ p: await readInvoicePhoto(f), source: "foto" });
+      const items = state.ingredients.map((i) => ({ name: i.name, unit: i.unit, price: i.price, supplier: i.supplier }));
+      const r = await readInvoicePhoto(f, () => testOcrInvoice(items, localTodayIso(), Math.floor(Math.random() * 1000)));
+      setInv({ p: r.invoice, source: "foto", test: r.test });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -199,7 +204,7 @@ function InvoiceImport() {
               {isDemo ? (
                 <button className="btn-ghost h-auto flex-col border-forest/30 py-4 text-forest" onClick={() => { setScanning(true); setImpact(null); }}><ScanLine size={20} /> Simuliraj skeniranje fotografije računa</button>
               ) : (
-                <button className="btn-ghost h-auto flex-col py-4" disabled={busy} onClick={() => photoRef.current?.click()}><Camera size={20} /> {busy ? "Čitam račun…" : "Fotografija ili PDF računa"}</button>
+                <button className="btn-ghost h-auto flex-col py-4" disabled={busy} onClick={() => (ocrAllowed ? photoRef.current?.click() : setError("Čitanje računa s fotografije dio je paketa Restoran i Hotel. Paket mijenjaš u Postavkama → Pretplata."))}><Camera size={20} /> {busy ? "Čitam račun…" : "Fotografija ili PDF računa"}</button>
               )}
             </div>
             <input ref={fileRef} type="file" accept=".xml,application/xml,text/xml" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) load(await f.text()); e.target.value = ""; }} />
@@ -211,13 +216,14 @@ function InvoiceImport() {
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5"><Camera size={14} /> Čitanje fotografije: {ocrOn === null ? "provjera…" : ocrOn ? <span className="font-semibold text-emerald-700">uključeno</span> : <span>nije uključeno na ovoj instalaciji (GEMINI_API_KEY)</span>}</span>
+              <span className="inline-flex items-center gap-1.5"><Camera size={14} /> Čitanje fotografije: {ocrOn === null ? "provjera…" : ocrOn ? <span className="font-semibold text-emerald-700">uključeno</span> : <span>testni OCR prikaz (pravo čitanje uz GEMINI_API_KEY na Cloudflare Pages)</span>}</span>
               {isDemo && <span>U simulaciji se fotografija ne šalje nikamo.</span>}
             </div>
           </>
         )}
         {scanning && <SimulatedScan onResult={(p) => { setScanning(false); setInv({ p, source: "foto" }); }} />}
-        {error && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-terra [border-left:2px_solid_#9F2D25]" role="alert">{error}</div>}
+        {error && <div className="mt-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-terra border-l-2 border-l-terra" role="alert">{error}</div>}
+        {inv?.test && <div className="mb-4 rounded-lg border border-line border-l-2 border-l-ochre bg-paper px-4 py-3 text-sm text-ink" data-test-ocr><b>Testni OCR prikaz.</b> Stavke su složene od tvojih namirnica s cijenom višom 7 %, a ne pročitane s fotografije. Ovako izgleda tijek: pregledaj, poveži i primijeni.</div>}
         {inv && <InvoiceReview inv={inv.p} source={inv.source} onClose={(r) => { setInv(null); setXml(""); setImpact(r); }} />}
         {impact && <ImpactPanel rows={impact} onClose={() => setImpact(null)} />}
       </div>
@@ -265,8 +271,8 @@ export function IngredientModal({ value, onClose }: { value: Ingredient | null; 
             <div className="label">Alergeni (EU 14)</div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {ALLERGENS.map((a, i) => (
-                <label key={a.id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${f.allergens.includes(a.id) ? "border-teal-deep bg-sand text-teal-deep" : "border-line text-slate-600 hover:bg-[#FBFAF7]"}`}>
-                  <input type="checkbox" className="accent-[#0B3B3C]" checked={f.allergens.includes(a.id)} onChange={() => toggle(a.id)} />
+                <label key={a.id} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${f.allergens.includes(a.id) ? "border-teal-deep bg-sand text-teal-deep" : "border-line text-slate-600 hover:bg-tint"}`}>
+                  <input type="checkbox" className="accent-forest" checked={f.allergens.includes(a.id)} onChange={() => toggle(a.id)} />
                   <span className="font-semibold">{i + 1}</span> {a.short}
                 </label>
               ))}
@@ -393,7 +399,7 @@ export default function Namirnice() {
                   {list.map((i) => {
                     const ch = priceChangePct(i.prevPrice, i.price);
                     return (
-                      <tr key={i.id} className="cursor-pointer hover:bg-[#FBFAF7]/60" onClick={() => setEdit(i)}>
+                      <tr key={i.id} className="cursor-pointer hover:bg-tint/60" onClick={() => setEdit(i)}>
                         <td className="td"><div className="font-medium text-ink">{i.name}</div><div className="text-xs text-slate-400">{i.category || "–"} · {hrDate(i.updatedAt)}</div></td>
                         <td className="td max-w-[180px] truncate text-slate-600">{i.supplier || "–"}</td>
                         <td className="td text-right font-semibold tabular-nums">{eur(i.price)}<span className="text-xs font-normal text-slate-400">/{i.unit}</span></td>

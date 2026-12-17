@@ -24,10 +24,10 @@ function Bar({ label, sub, value, max }: { label: string; sub?: string; value: n
 }
 
 const ME_DOT: Record<MeClass, { fill: string; stroke: string }> = {
-  zvijezda: { fill: "#1B4332", stroke: "#1B4332" },
-  konj: { fill: "#8C867B", stroke: "#8C867B" },
-  zagonetka: { fill: "#FFFFFF", stroke: "#1B4332" },
-  pas: { fill: "#FFFFFF", stroke: "#8C867B" },
+  zvijezda: { fill: "rgb(var(--c-forest))", stroke: "rgb(var(--c-forest))" },
+  konj: { fill: "rgb(var(--c-muted))", stroke: "rgb(var(--c-muted))" },
+  zagonetka: { fill: "rgb(var(--c-white))", stroke: "rgb(var(--c-forest))" },
+  pas: { fill: "rgb(var(--c-white))", stroke: "rgb(var(--c-muted))" },
 };
 
 function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; margin: number; sales: number; outlet: Outlet }[] }) {
@@ -53,7 +53,7 @@ function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; 
   const y = (m: number) => H - P - ((m - minM) / (maxM - minM || 1)) * (H - P * 2);
   const tx = x(me.popThreshold), ty = y(me.avgMargin);
   const groups = (["zvijezda", "konj", "zagonetka", "pas"] as MeClass[]).map((c) => ({ c, items: me.rows.filter((r) => r.cls === c).sort((a, b) => b.sales - a.sales) }));
-  const lbl = { fontSize: 11, fill: "#8C867B", fontFamily: "JetBrains Mono, monospace", letterSpacing: "0.12em" } as const;
+  const lbl = { fontSize: 11, fill: "rgb(var(--c-muted))", fontFamily: "JetBrains Mono, monospace", letterSpacing: "0.12em" } as const;
 
   return (
     <div className="grid gap-8 p-5 md:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -66,23 +66,23 @@ function MenuEngineering({ rows: allRows }: { rows: { id: string; name: string; 
           </div>
         )}
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Menu engineering matrica">
-          <line x1={P} x2={P} y1={P - 10} y2={H - P} stroke="#161513" strokeWidth={1} />
-          <line x1={P} x2={W - P + 10} y1={H - P} y2={H - P} stroke="#161513" strokeWidth={1} />
-          <line x1={tx} x2={tx} y1={P - 10} y2={H - P} stroke="#D4CDBF" strokeWidth={1} />
-          <line x1={P} x2={W - P + 10} y1={ty} y2={ty} stroke="#D4CDBF" strokeWidth={1} />
+          <line x1={P} x2={P} y1={P - 10} y2={H - P} stroke="rgb(var(--c-ink))" strokeWidth={1} />
+          <line x1={P} x2={W - P + 10} y1={H - P} y2={H - P} stroke="rgb(var(--c-ink))" strokeWidth={1} />
+          <line x1={tx} x2={tx} y1={P - 10} y2={H - P} stroke="rgb(var(--c-stone-300))" strokeWidth={1} />
+          <line x1={P} x2={W - P + 10} y1={ty} y2={ty} stroke="rgb(var(--c-stone-300))" strokeWidth={1} />
           <text x={W - P + 6} y={P + 4} textAnchor="end" {...lbl}>ZVIJEZDE</text>
           <text x={P + 10} y={P + 4} {...lbl}>ZAGONETKE</text>
           <text x={W - P + 6} y={H - P - 10} textAnchor="end" {...lbl}>RADNI KONJI</text>
           <text x={P + 10} y={H - P - 10} {...lbl}>PSI</text>
-          <text x={W - P + 10} y={H - 12} textAnchor="end" fontSize="10.5" fill="#8C867B">popularnost, udio prodaje →</text>
-          <text x={14} y={P - 2} fontSize="10.5" fill="#8C867B" transform={`rotate(-90 14 ${P - 2})`} textAnchor="end">marža po porciji →</text>
+          <text x={W - P + 10} y={H - 12} textAnchor="end" fontSize="10.5" fill="rgb(var(--c-muted))">popularnost, udio prodaje →</text>
+          <text x={14} y={P - 2} fontSize="10.5" fill="rgb(var(--c-muted))" transform={`rotate(-90 14 ${P - 2})`} textAnchor="end">marža po porciji →</text>
           {me.rows.map((r) => (
             <g key={r.id} onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(null)} style={{ cursor: "pointer" }}>
               <circle cx={x(r.share)} cy={y(r.margin)} r={hover === r.id ? 6.5 : 4.5} fill={ME_DOT[r.cls].fill} stroke={ME_DOT[r.cls].stroke} strokeWidth={1.4} />
               {hover === r.id && (
                 <g>
-                  <rect x={Math.min(x(r.share) + 10, W - 196)} y={y(r.margin) - 30} width={186} height={24} rx={4} fill="#161513" />
-                  <text x={Math.min(x(r.share) + 18, W - 188)} y={y(r.margin) - 14} fontSize="11" fill="#fff">{names.get(r.id)} · {r.margin.toFixed(2).replace(".", ",")} €</text>
+                  <rect x={Math.min(x(r.share) + 10, W - 196)} y={y(r.margin) - 30} width={186} height={24} rx={4} fill="rgb(var(--c-ink))" />
+                  <text x={Math.min(x(r.share) + 18, W - 188)} y={y(r.margin) - 14} fontSize="11" fill="rgb(var(--c-white))">{names.get(r.id)} · {r.margin.toFixed(2).replace(".", ",")} €</text>
                 </g>
               )}
             </g>
@@ -152,7 +152,7 @@ function Onboarding() {
 function AlertRow({ tone, title, sub, right, onClick }: { tone: "ok" | "warn" | "bad"; title: string; sub: string; right?: ReactNode; onClick: () => void }) {
   const dot = { ok: "bg-positive", warn: "bg-ochre", bad: "bg-terra" }[tone];
   return (
-    <button onClick={onClick} className="flex w-full items-center justify-between gap-3 border-b border-line px-5 py-3 text-left transition-colors last:border-b-0 hover:bg-[#FBFAF7]">
+    <button onClick={onClick} className="flex w-full items-center justify-between gap-3 border-b border-line px-5 py-3 text-left transition-colors last:border-b-0 hover:bg-tint">
       <span className="flex min-w-0 items-start gap-3">
         <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} />
         <span className="min-w-0"><span className="block truncate text-[14px] font-medium text-ink">{title}</span><span className="block truncate text-[12px] text-muted">{sub}</span></span>
@@ -259,9 +259,9 @@ export default function Dashboard() {
       </Card>
 
       <div className="mt-5 flex flex-wrap items-center gap-5 px-1 text-[12px] text-stoneink">
-        <span className="inline-flex items-center gap-2"><span className="h-1 w-4 bg-[#4E7F60]" /> do 28 %</span>
-        <span className="inline-flex items-center gap-2"><span className="h-1 w-4 bg-[#BE9246]" /> 28–35 %</span>
-        <span className="inline-flex items-center gap-2"><span className="h-1 w-4 bg-[#A84B42]" /> iznad 35 %</span>
+        <span className="inline-flex items-center gap-2"><span className="h-1 w-4 bg-bar-ok" /> do 28 %</span>
+        <span className="inline-flex items-center gap-2"><span className="h-1 w-4 bg-bar-warn" /> 28–35 %</span>
+        <span className="inline-flex items-center gap-2"><span className="h-1 w-4 bg-bar-bad" /> iznad 35 %</span>
       </div>
     </>
   );

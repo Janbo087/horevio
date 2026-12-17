@@ -1,33 +1,31 @@
 /** @type {import('tailwindcss').Config} */
-// Horevio · topli švicarsko-editorijalni sustav: lan, papir, tinta, botanička zelena.
-const stone = { 50: "#F8F6F1", 100: "#EFECE4", 200: "#E6E1D6", 300: "#D4CDBF", 400: "#9C968A", 500: "#736D63", 600: "#5F5A52", 700: "#47433D", 800: "#2E2B27", 900: "#1F1D1A", 950: "#161513" };
-const forest = { 50: "#EEF3EE", 100: "#DDE8DF", 200: "#BFD3C5", 300: "#93B49E", 400: "#5D8E6D", 500: "#246A47", 600: "#246A47", 700: "#1F5A3D", 800: "#1B4332", 900: "#133124", 950: "#0C2118" };
-const ochre = { 50: "#F8F2E3", 100: "#F1E6C9", 200: "#E5D09E", 300: "#D3B066", 400: "#BC8C2C", 500: "#A16207", 600: "#A16207", 700: "#8A5306", 800: "#6D4205", 900: "#563404", 950: "#3A2302" };
-const terra = { 50: "#F8EDEA", 100: "#F0DAD5", 200: "#E3B9B2", 300: "#D08F86", 400: "#B95E53", 500: "#9F2D25", 600: "#9F2D25", 700: "#86261F", 800: "#6D1F1A", 900: "#561914", 950: "#3A100D" };
+// Horevio · topli švicarsko-editorijalni sustav. Boje su CSS varijable (src/index.css), pa ista klasa radi u svijetloj i tamnoj temi.
+const v = (n) => `rgb(var(--c-${n}) / <alpha-value>)`;
+const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const scale = (k) => Object.fromEntries(steps.map((s) => [s, v(`${k}-${s}`)]));
+const stone = scale("stone");
+const forestScale = scale("forest");
+const ochreScale = scale("ochre");
+const terraScale = scale("terra");
 
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         slate: stone, gray: stone, zinc: stone, neutral: stone, indigo: stone, sky: stone, blue: stone, violet: stone,
-        emerald: forest, green: forest,
-        amber: ochre, yellow: ochre, orange: ochre,
-        rose: terra, red: terra,
-        teal: { deep: "#1B4332", mid: "#133124", soft: "#EAF0EA" },
-        canvas: "#F6F4EF",
-        paper: "#FFFFFF",
-        sand: "#EFECE4",
-        side: "#F2EFE9",
-        line: "#E6E1D6",
-        alabaster: "#F6F4EF",
-        ink: "#161513",
-        stoneink: "#5F5A52",
-        muted: "#8C867B",
-        forest: "#1B4332",
-        positive: "#246A47",
-        ochre: "#A16207",
-        terra: "#9F2D25",
+        emerald: forestScale, green: forestScale,
+        amber: ochreScale, yellow: ochreScale, orange: ochreScale,
+        rose: terraScale, red: terraScale,
+        white: v("white"),
+        teal: { deep: v("forest"), mid: v("teal-mid"), soft: v("teal-soft") },
+        canvas: v("canvas"), paper: v("paper"), sand: v("sand"), side: v("side"), sidehover: v("sidehover"), tint: v("tint"), band: v("band"),
+        line: v("line"), alabaster: v("canvas"), ink: v("ink"), stoneink: v("stoneink"), muted: v("muted"), positive: v("positive"),
+        forest: { ...forestScale, DEFAULT: v("forest") },
+        ochre: { ...ochreScale, DEFAULT: v("ochre") },
+        terra: { ...terraScale, DEFAULT: v("terra") },
+        bar: { ok: v("bar-ok"), warn: v("bar-warn"), bad: v("bar-bad") },
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],

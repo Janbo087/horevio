@@ -34,7 +34,7 @@ function Stanje() {
           </div>
           <OutletSelect value={where} onChange={(v) => setWhere(v as Outlet)} className="md:w-56" />
           <label className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-line px-3 py-2.5 text-sm text-slate-600">
-            <input type="checkbox" className="accent-[#0B3B3C]" checked={onlyLow} onChange={(e) => setOnlyLow(e.target.checked)} /> Samo niska zaliha
+            <input type="checkbox" className="accent-forest" checked={onlyLow} onChange={(e) => setOnlyLow(e.target.checked)} /> Samo niska zaliha
           </label>
         </div>
         {!list.length ? <Empty icon={<Boxes size={20} />} title="Nema artikala" text="Zalihe se vode za svaku namirnicu iz kataloga." /> : (
@@ -132,7 +132,7 @@ function Inventura() {
         <SectionTitle icon={<ClipboardCheck size={18} />} title="Povijest inventura" />
         <div className="divide-y divide-line">
           {state.counts.map((c) => (
-            <button key={c.id} onClick={() => setView(c.id)} className="flex w-full items-center justify-between px-5 py-3 text-left hover:bg-[#FBFAF7]">
+            <button key={c.id} onClick={() => setView(c.id)} className="flex w-full items-center justify-between px-5 py-3 text-left hover:bg-tint">
               <div><div className="text-sm font-medium text-ink">{hrDate(c.date)} · {label(c.outlet)}</div><div className="text-xs text-slate-400">{c.lines.length} stavki</div></div>
               <span className={`text-sm font-semibold tabular-nums ${c.varianceValue < 0 ? "text-rose-600" : "text-emerald-600"}`}>{eur(c.varianceValue)}</span>
             </button>

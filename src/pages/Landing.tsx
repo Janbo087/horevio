@@ -2,6 +2,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { navigate } from "../router";
 import { Logo } from "../components/Logo";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { Accordion, Segmented } from "../components/ui";
 import { useStore } from "../store";
 import { PLANS, FC_AMBER, FC_GREEN } from "../lib/constants";
@@ -73,7 +74,7 @@ function MarginLedger() {
         </div>
         <Row label="Ostaje ti po porciji" value={eur(margin)} strong />
       </div>
-      <div className="flex items-center gap-2.5 border-t border-line bg-[#FBFAF7] px-6 py-3.5 text-[13px] font-medium">
+      <div className="flex items-center gap-2.5 border-t border-line bg-tint px-6 py-3.5 text-[13px] font-medium">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.dot}`} />
         <span className={status.text}>{status.line}</span>
       </div>
@@ -148,7 +149,11 @@ export default function Landing() {
             <a href="#cijene" className="transition-colors hover:text-ink">Cijene</a>
             <a href="#pitanja" className="transition-colors hover:text-ink">Pitanja</a>
           </nav>
-          <button className="btn-primary px-3.5 py-2 md:px-4" onClick={() => navigate("/app")}>Otvori aplikaciju</button>
+          <div className="flex items-center gap-1 md:gap-2">
+            <ThemeToggle />
+            <button className="btn-quiet px-2 text-[13.5px] md:px-3" onClick={() => navigate("/prijava")}>Prijava</button>
+            <button className="btn-primary px-3.5 py-2 md:px-4" onClick={() => navigate("/app")}><span className="hidden sm:inline">Otvori aplikaciju</span><span className="sm:hidden">Aplikacija</span></button>
+          </div>
         </div>
       </header>
 
@@ -255,14 +260,14 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="cijene" className="scroll-mt-20 border-t border-line bg-[#F1EEE7] py-24 md:py-32">
+      <section id="cijene" className="scroll-mt-20 border-t border-line bg-band py-24 md:py-32">
         <div className={wrap}>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="display text-[40px] leading-[1.02] md:text-[56px]">Cijene su ovdje, ne iza demo poziva.</h2>
               <p className="mt-4 max-w-md text-[16px] leading-relaxed text-stoneink">Nema ugovora ni troška uvođenja. Paket mijenjaš ili otkazuješ sam, u Postavkama.</p>
             </div>
-            <Segmented value={yearly ? "y" : "m"} onChange={(v) => setYearly(v === "y")} items={[{ id: "m", label: "Mjesečno" }, { id: "y", label: <>Godišnje <span className={yearly ? "text-[#BFD3C5]" : "text-positive"}>−17 %</span></> }]} />
+            <Segmented value={yearly ? "y" : "m"} onChange={(v) => setYearly(v === "y")} items={[{ id: "m", label: "Mjesečno" }, { id: "y", label: <>Godišnje <span className={yearly ? "text-forest-200" : "text-positive"}>−17 %</span></> }]} />
           </div>
           <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">
             {PLANS.map((p) => {

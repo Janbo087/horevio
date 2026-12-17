@@ -1,6 +1,7 @@
 import { ChefHat, Copy, FlaskConical, Lightbulb, Pencil, Plus, Printer, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useStore } from "../store";
+import { canAddDish, planLimits } from "../lib/plans";
 import type { Dish, Outlet, VatRate } from "../lib/types";
 import { ALLERGENS } from "../lib/constants";
 import { dishMetrics, grossQty, inheritedAllergens, lineCost, priceMap, simulate, suggestedPrice } from "../lib/calc";
@@ -143,7 +144,7 @@ function Simulator() {
               <span className="label mb-0">Promjena nabavne cijene</span>
               <span className={`text-2xl font-semibold tabular-nums ${change > 0 ? "text-rose-600" : change < 0 ? "text-emerald-600" : "text-ink"}`}>{change > 0 ? "+" : ""}{change} %</span>
             </div>
-            <input type="range" min={-20} max={50} step={1} value={change} onChange={(e) => setChange(Number(e.target.value))} className="w-full accent-[#0B3B3C]" aria-label="Promjena cijene u postocima" />
+            <input type="range" min={-20} max={50} step={1} value={change} onChange={(e) => setChange(Number(e.target.value))} className="w-full accent-forest" aria-label="Promjena cijene u postocima" />
             <div className="mt-1 flex justify-between text-[11px] text-slate-400"><span>−20 %</span><span>0</span><span>+50 %</span></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -177,7 +178,7 @@ function Simulator() {
 }
 
 export default function Normativi() {
-  const { state, prices, outlet, outlets, outletLabel, update, toast } = useStore();
+  const { state, prices, outlet, outlets, outletLabel, update, toast, isDemo } = useStore();
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<Dish | null>(null);
   const [print, setPrint] = useState<Dish | null>(null);
@@ -197,9 +198,11 @@ export default function Normativi() {
     toast("Kopija napravljena.");
   };
 
+  const atLimit = !isDemo && !canAddDish(state.settings.plan, state.dishes.length);
   return (
     <>
-      <PageHeader title="Normativi i food cost" subtitle="Neto količina i prinos nakon čišćenja daju pravi trošak porcije. Alergeni dolaze sami iz namirnica." actions={<button className="btn-primary" onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
+      <PageHeader title="Normativi i food cost" subtitle="Neto količina i prinos nakon čišćenja daju pravi trošak porcije. Alergeni dolaze sami iz namirnica." actions={<button className="btn-primary" disabled={atLimit} title={atLimit ? "Paket Besplatno ima do 25 normativa" : undefined} onClick={() => setEdit(blankDish(defaultOutlet))}><Plus size={16} /> Novi normativ</button>} />
+      {atLimit && <div className="mb-5 rounded-lg border border-line border-l-2 border-l-ochre bg-paper px-4 py-3 text-sm text-ink">Paket Besplatno ima do {planLimits(state.settings.plan).dishes} normativa. Za više prebaci se na Restoran u Postavkama → Pretplata.</div>}
       <Card>
         <div className="border-b border-line p-4">
           <div className="relative">
@@ -212,7 +215,7 @@ export default function Normativi() {
         ) : (
           <div className="divide-y divide-line">
             {list.map(({ d, m, a }) => (
-              <div key={d.id} className="grid grid-cols-2 items-center gap-3 px-5 py-4 hover:bg-[#FBFAF7]/60 md:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))_auto]">
+              <div key={d.id} className="grid grid-cols-2 items-center gap-3 px-5 py-4 hover:bg-tint/60 md:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))_auto]">
                 <button className="col-span-2 min-w-0 text-left md:col-span-1" onClick={() => setEdit(d)}>
                   <div className="truncate font-medium text-ink">{d.name}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400"><span>{outletLabel(d.outlet)}</span>·<span>{d.category || "–"}</span>·<span>{d.sales} porcija / 30 dana</span></div>

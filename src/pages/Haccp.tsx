@@ -106,7 +106,7 @@ export default function Haccp() {
         </>}
       />
       {missing.length > 0 && date === localTodayIso() && (
-        <div className="mb-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink [border-left:2px_solid_#A16207]">Danas još nije izmjereno: <b>{missing.map((d) => d.name).join(", ")}</b>.</div>
+        <div className="mb-4 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink border-l-2 border-l-ochre">Danas još nije izmjereno: <b>{missing.map((d) => d.name).join(", ")}</b>.</div>
       )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -147,8 +147,8 @@ export default function Haccp() {
               <Field label="Proizvod"><input className="input" value={dl.product} onChange={(e) => setDl({ ...dl, product: e.target.value })} /></Field>
               <Field label="Izmjereno °C"><NumInput value={dl.temp} step="0.1" onChange={(n) => setDl({ ...dl, temp: n, touched: false })} /></Field>
               <Field label="Najviše dopušteno °C"><NumInput value={dl.maxTemp} step="0.5" onChange={(n) => setDl({ ...dl, maxTemp: n, touched: false })} /></Field>
-              <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm"><input type="checkbox" className="accent-[#0B3B3C]" checked={dl.packagingOk} onChange={(e) => setDl({ ...dl, packagingOk: e.target.checked, touched: false })} /> Ambalaža ispravna</label>
-              <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm"><input type="checkbox" className="accent-[#0B3B3C]" checked={accepted} onChange={(e) => setDl({ ...dl, accepted: e.target.checked, touched: true })} /> Roba prihvaćena</label>
+              <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm"><input type="checkbox" className="accent-forest" checked={dl.packagingOk} onChange={(e) => setDl({ ...dl, packagingOk: e.target.checked, touched: false })} /> Ambalaža ispravna</label>
+              <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm"><input type="checkbox" className="accent-forest" checked={accepted} onChange={(e) => setDl({ ...dl, accepted: e.target.checked, touched: true })} /> Roba prihvaćena</label>
               <Field label="Napomena" className="col-span-2"><input className="input" value={dl.note} onChange={(e) => setDl({ ...dl, note: e.target.value })} /></Field>
             </div>
             <div className="flex items-center justify-between gap-3">

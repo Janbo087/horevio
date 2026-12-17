@@ -1,5 +1,6 @@
 import type { AppState, WorkspaceKind } from "../lib/types";
 import { normalizeState } from "../lib/state";
+import { profileDataKey, readSession } from "./testAuth";
 
 /**
  * Granica pohrane. Lokalno: localStorage, odvojeno za vlastite podatke i simulaciju.
@@ -13,7 +14,12 @@ export interface DataStore {
   setActive(kind: WorkspaceKind): void;
 }
 
-const key = (k: WorkspaceKind) => (k === "own" ? "horevio:own:v2" : "horevio:demo:v2");
+/** Vlastiti podaci: anonimno u pregledniku ili po profilu interne testne prijave. */
+const ownKey = () => {
+  const s = readSession();
+  return s ? profileDataKey(s.profileId) : "horevio:own:v2";
+};
+const key = (k: WorkspaceKind) => (k === "own" ? ownKey() : "horevio:demo:v2");
 const LEGACY = "horevio:state:v1";
 const ACTIVE = "horevio:active";
 
@@ -25,7 +31,7 @@ export class LocalDataStore implements DataStore {
         const s = normalizeState(JSON.parse(raw));
         return s.kind === kind ? s : null;
       }
-      if (kind === "own") {
+      if (kind === "own" && !readSession()) {
         const legacy = localStorage.getItem(LEGACY);
         if (legacy) {
           const parsed = JSON.parse(legacy);

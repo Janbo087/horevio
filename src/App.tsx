@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, ChefHat, Hotel, LayoutGrid, Menu, Receipt, Settings as SettingsIcon, ThermometerSnowflake, X } from "lucide-react";
+import { BookOpen, Boxes, ChefHat, Hotel, LayoutGrid, LogIn, LogOut, Menu, Receipt, Settings as SettingsIcon, ThermometerSnowflake, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { navigate, usePath } from "./router";
 import { useStore } from "./store";
@@ -15,6 +15,37 @@ import HotelPage from "./pages/Hotel";
 import Haccp from "./pages/Haccp";
 import Jelovnik from "./pages/Jelovnik";
 import Postavke from "./pages/Postavke";
+import Prijava from "./pages/Prijava";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { planShort } from "./lib/plans";
+
+/** Prijavljeni testni korisnik (ili poziv na prijavu) u dnu izbornika. */
+function SessionBlock({ compact = false, onDone }: { compact?: boolean; onDone?: () => void }) {
+  const { testSession, userEmail, logoutTest, toast } = useStore();
+  if (testSession) {
+    const plan = planShort(testSession.plan);
+    return (
+      <div className={compact ? "px-5 py-4" : "px-2"} data-session-badge>
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-paper font-serif text-[15px] text-ink">{testSession.name.slice(0, 1).toUpperCase()}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-ink">{testSession.name}</span>
+            <span className="block truncate text-[11.5px] text-muted">{plan} · testni pristup</span>
+          </span>
+          <button aria-label="Odjava" title="Odjava" className={`inline-flex shrink-0 items-center gap-1.5 rounded-md text-[12.5px] font-semibold text-stoneink hover:bg-sand hover:text-ink ${compact ? "px-2.5 py-1.5" : "h-8 w-8 justify-center"}`} onClick={() => { logoutTest(); toast("Odjavljen iz testnog pristupa."); onDone?.(); navigate("/prijava"); }}><LogOut size={15} strokeWidth={1.75} />{compact && " Odjava"}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={compact ? "px-5 py-4" : "px-2"}>
+      {userEmail ? <div className="truncate text-[12px] text-stoneink">{userEmail}</div> : (
+        <button className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink" onClick={() => { onDone?.(); navigate("/prijava"); }}><LogIn size={14} strokeWidth={1.75} /> Prijava</button>
+      )}
+      <div className="mt-1.5 text-[11px] leading-snug text-muted">Dok se ne prijaviš, podaci ostaju samo u ovom pregledniku.</div>
+    </div>
+  );
+}
 
 interface NavItem { path: string; label: string; short: string; icon: ReactNode; el: () => JSX.Element }
 const I = { size: 18, strokeWidth: 1.5 };
@@ -57,7 +88,7 @@ function Toast() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center px-4 md:bottom-8">
       <div className="flex max-w-md animate-rise items-center gap-2.5 rounded-lg bg-ink px-4 py-2.5 text-[13px] font-medium text-white shadow-xl">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#93B49E]" />
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" />
         {toastMsg}
       </div>
     </div>
@@ -66,7 +97,7 @@ function Toast() {
 
 function MoreSheet({ onClose, current }: { onClose: () => void; current: string }) {
   return (
-    <div className="fixed inset-0 z-50 bg-[#161513]/30 md:hidden" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/40 md:hidden" onClick={onClose}>
       <div className="absolute inset-x-0 bottom-0 animate-rise rounded-t-xl border-t border-line bg-paper pb-[calc(env(safe-area-inset-bottom)+12px)]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="font-serif text-[22px] text-ink">Moduli</span>
@@ -80,6 +111,7 @@ function MoreSheet({ onClose, current }: { onClose: () => void; current: string 
             </button>
           ))}
         </div>
+        <div className="border-b border-line"><SessionBlock compact onDone={onClose} /></div>
         <button onClick={() => { navigate("/"); onClose(); }} className="w-full px-5 py-4 text-left text-[14px] font-semibold text-ink underline decoration-line underline-offset-4">O Horeviju i cijene</button>
       </div>
     </div>
@@ -104,7 +136,7 @@ function AppShell({ path }: { path: string }) {
           {NAV.map((n) => {
             const active = n.path === current.path;
             return (
-              <button key={n.path} onClick={() => navigate(n.path)} aria-current={active ? "page" : undefined} className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-left text-[13.5px] transition-colors ${active ? "bg-paper font-semibold text-ink shadow-[0_0_0_1px_#E6E1D6]" : "text-stoneink hover:bg-[#EAE6DD] hover:text-ink"}`}>
+              <button key={n.path} onClick={() => navigate(n.path)} aria-current={active ? "page" : undefined} className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-left text-[13.5px] transition-colors ${active ? "bg-paper font-semibold text-ink ring-1 ring-line" : "text-stoneink hover:bg-sidehover hover:text-ink"}`}>
                 {active && <span className="absolute left-0 top-2 bottom-2 w-px bg-ink" />}
                 <span className={active ? "text-ink" : "text-muted"}>{n.icon}</span>
                 {n.label}
@@ -118,7 +150,8 @@ function AppShell({ path }: { path: string }) {
             <WorkspaceSwitch stacked />
           </div>
         )}
-        <div className="mt-4 px-2 text-[11px] text-muted">Dok se ne prijaviš, podaci ostaju samo u ovom pregledniku.</div>
+        <div className="mt-4 border-t border-line pt-4"><SessionBlock /></div>
+        <div className="mt-3 flex items-center justify-between px-2"><span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Tema</span><ThemeToggle /></div>
       </aside>
 
       <div className="md:pl-[248px]">
@@ -126,7 +159,7 @@ function AppShell({ path }: { path: string }) {
           <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 pb-0 pt-3 md:h-14 md:flex-row md:items-end md:justify-between md:px-10 md:pb-0 md:pt-0">
             <div className="flex items-center justify-between md:hidden">
               <button onClick={() => navigate("/")} aria-label="Horevio početna"><Logo size={22} /></button>
-              <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">{current.short}</span>
+              <span className="flex items-center gap-1"><span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">{current.short}</span><ThemeToggle className="-mr-2" /></span>
             </div>
             <div className="hidden pb-4 text-[13px] text-muted md:block"><span className="text-stoneink">{state.settings.businessName || "Moj objekt"}</span> <span className="mx-1.5 text-line">/</span> <span className="font-semibold text-ink">{current.label}</span></div>
             <div className="md:pb-[13px]"><OutletSwitcher /></div>
@@ -166,6 +199,7 @@ function AppShell({ path }: { path: string }) {
 export default function App() {
   const path = usePath();
   if (path === "/uvjeti" || path === "/privatnost") return <><Legal kind={path === "/uvjeti" ? "uvjeti" : "privatnost"} /><Toast /></>;
+  if (path === "/prijava" || path === "/prijava/") return <><Prijava /><Toast /></>;
   if (path.startsWith("/app")) return <AppShell path={path.replace(/\/$/, "") || "/app"} />;
   return <><Landing /><Toast /></>;
 }
